@@ -73,15 +73,15 @@ in
         filter =
           path: _type:
           !(lib.hasSuffix "/_files/opencode.json" path)
+          && !(lib.hasSuffix "/_files/cli.json" path)
           && !(lib.hasSuffix "/_files/tui.json" path)
           && !(lib.hasSuffix "/plugin/cerberus-guard.ts" path)
           && !(lib.hasSuffix "/plugin/psyche.js" path)
           && !(lib.hasSuffix "/themes/catppuccin-mocha.json" path);
       };
       recursive = true;
-      # tui.json gets rewritten by opencode itself on every launch, even when
-      # nothing changed, unlinking home-manager's symlink. Force keeps
-      # switches self-healing instead of backup-colliding with that churn.
+      # OpenCode may rewrite CLI settings on launch, unlinking home-manager's
+      # symlink. Force keeps switches self-healing instead of backup-colliding.
       force = true;
     };
 
@@ -90,10 +90,18 @@ in
       force = true;
     };
 
-    "opencode/tui.json" = {
+    "opencode/cli.json" = {
       text = builtins.toJSON {
-        "$schema" = "https://opencode.ai/tui.json";
-        theme = "catppuccin-mocha";
+        "$schema" = "https://opencode.ai/v2/cli.json";
+        theme.name = "catppuccin-mocha";
+        diffs.wrap = "word";
+        session = {
+          sidebar = "auto";
+          scrollbar = false;
+          thinking = "hide";
+        };
+        animations = true;
+        tabs.mode = "off";
       };
       force = true;
     };
