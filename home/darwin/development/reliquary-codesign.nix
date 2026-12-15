@@ -1,10 +1,7 @@
-# reliquary is unsigned, and on Apple Silicon its Keychain-ACL identity is
-# tied to the binary's content hash, so every version bump invalidates each
-# "Always Allow" grant. The build sandbox has no Keychain access, so signing
-# cannot happen in the derivation. Instead the build is copied to ~/.local/bin
-# (already first on PATH) and signed there with a local self-signed cert,
-# provisioned on first activation, which keeps the identity stable across
-# upgrades. Never fatal: a failure here costs prompts, not the activation.
+/**
+  Install a user-local copy of Reliquary and sign it at activation with a
+  persistent local identity for Keychain access.
+*/
 { pkgs, lib, ... }:
 let
   identity = "reliquary-dev";

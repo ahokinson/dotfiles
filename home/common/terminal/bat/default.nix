@@ -1,6 +1,10 @@
-{ selfPath, pkgs, ... }:
+/**
+  Configure bat with an embedded Mocha syntax theme. Delta uses the same
+  registered theme name.
+*/
+{ pkgs, ... }:
 let
-  themeName = import (selfPath "home/common/terminal/bat/theme-name.nix");
+  themeName = import ./theme-name.nix;
 in
 {
   programs.bat = {

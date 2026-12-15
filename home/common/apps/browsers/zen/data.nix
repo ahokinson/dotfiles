@@ -1,7 +1,10 @@
-# From zen-browser/desktop's shipped prefs/zen/*.yaml, with overrides.
+/**
+  Map Zen preference names to values for the `user.js` generator. Start from
+  Zen's shipped YAML defaults and apply local font and browser preferences.
+*/
 { pkgs, selfPath, ... }:
 let
-  sharedFonts = import (selfPath "home/common/theme/fonts.nix") { inherit pkgs; };
+  sharedFonts = import (selfPath "shared/theme/fonts.nix") { inherit pkgs; };
 in
 {
   "browser.contentblocking.category" = "standard";
@@ -9,8 +12,6 @@ in
   "dom.security.https_only_mode" = true;
   "extensions.formautofill.addresses.enabled" = false;
   "extensions.formautofill.creditCards.enabled" = false;
-  # Fallbacks only: use_document_fonts stays at 1, so pages that name their
-  # own fonts are unaffected. Same families as ghostty and COSMIC (fonts.nix).
   "font.name.monospace.x-western" = sharedFonts.monoFamily;
   "font.name.sans-serif.x-western" = sharedFonts.generalFamily;
   "font.name.serif.x-western" = sharedFonts.generalFamily;
@@ -136,8 +137,6 @@ in
   "zen.workspaces.swipe-actions.delta-multiplier" = 100;
   "zen.workspaces.switch-animation-duration" = 200;
   "zen.workspaces.wrap-around-navigation" = true;
-  # Required by the theme; normally added by the catppuccin preset module,
-  # which this bypasses.
   "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
   "ui.systemUsesDarkTheme" = 1;
   "zen.view.window.scheme" = 0;

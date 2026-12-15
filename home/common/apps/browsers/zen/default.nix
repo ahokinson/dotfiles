@@ -1,8 +1,11 @@
-# The default profile name is a random per-install salt, so it is resolved
-# from profiles.ini at activation time. Bypasses
-# programs.zen-browser.profiles, which owns and regenerates profiles.ini and
-# orphaned a real profile once while adopting it. Only user.js and chrome/
-# are touched.
+/**
+  Locate Zen's default profile at activation, repair stale install mappings
+  and write `user.js` and the chrome styles. Skip setup until a profile
+  exists.
+
+  Zen salts profile names per installation. Declaring profiles directly would
+  regenerate `profiles.ini` and could orphan an existing profile.
+*/
 {
   inputs,
   selfPath,
@@ -12,18 +15,15 @@
   ...
 }:
 let
-  activation = import (selfPath "home/common/apps/browsers/zen/activation.nix") {
+  activation = import ./activation.nix {
     inherit pkgs config;
   };
-  userJs = import (selfPath "home/common/apps/browsers/zen/prefs.nix") { inherit pkgs lib selfPath; };
-  theme = import (selfPath "home/common/apps/browsers/zen/theme.nix") { inherit inputs pkgs; };
-  chrome = import (selfPath "home/common/apps/browsers/zen/chrome.nix") { inherit pkgs; };
+  userJs = import ./prefs.nix { inherit pkgs lib selfPath; };
+  theme = import ./theme.nix { inherit inputs pkgs; };
+  chrome = import ./chrome.nix { inherit pkgs; };
 in
 {
-  # Needs inputs.zen-browser.homeModules.beta in the importing host's own
-  # home-manager config, since it comes from a flake input rather than
-  # nixpkgs — every host adds it alongside home/common.
-  imports = [ (selfPath "home/common/apps/browsers/zen/extensions.nix") ];
+  imports = [ ./extensions.nix ];
 
   programs.zen-browser.enable = true;
 

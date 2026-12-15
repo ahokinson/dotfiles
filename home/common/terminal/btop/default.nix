@@ -1,3 +1,7 @@
+/**
+  Install btop with a true-color Mocha theme and a two-second refresh
+  interval.
+*/
 { pkgs, ... }: {
   home.packages = [ pkgs.btop ];
   xdg.configFile."btop/btop.conf".text = ''

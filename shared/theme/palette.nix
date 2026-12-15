@@ -1,7 +1,8 @@
-# Catppuccin Mocha, for the Nix-side consumers: git/delta.nix, ghostty,
-# zsh/init.nix's fzf colors, open-webui-theme.nix. The vendored theme files
-# (bat, btop, k9s, opencode) carry their own copies in foreign
-# formats.
+/**
+  Map Catppuccin Mocha color names to six-digit `#rrggbb` strings for Nix
+  modules and overlays. Consumers that need another format convert these
+  values locally.
+*/
 {
   rosewater = "#f5e0dc";
   flamingo = "#f2cdcd";

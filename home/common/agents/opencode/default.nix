@@ -1,3 +1,12 @@
+/**
+  Install OpenCode with shared instructions, skills, plugins and the local
+  model catalog. The catalog describes available models; the host profile
+  determines whether Ollama runs locally.
+
+  OpenCode can replace its configuration symlink at launch. Activation
+  restores the managed configuration rather than accumulating conflicting
+  backups.
+*/
 {
   selfPath,
   pkgs,
@@ -8,7 +17,7 @@ let
   wireShared = import (selfPath "home/common/agents/shared/default.nix") { inherit selfPath; };
   skills = import (selfPath "home/common/agents/shared/skill.nix") { inherit selfPath lib; };
 
-  ollamaModels = import (selfPath "modules/nixos/services/models.nix");
+  ollamaModels = import (selfPath "shared/ai/models.nix");
   opencodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
     model = "opencode-go/glm-5";
@@ -80,8 +89,6 @@ in
           && !(lib.hasSuffix "/themes/catppuccin-mocha.json" path);
       };
       recursive = true;
-      # OpenCode may rewrite CLI settings on launch, unlinking home-manager's
-      # symlink. Force keeps switches self-healing instead of backup-colliding.
       force = true;
     };
 
@@ -146,9 +153,6 @@ in
         info = "sky";
         text = "text";
         textMuted = "subtext0";
-        # "none" (not a hex ref) lets the terminal's own background show
-        # through - matches the repo-wide frosted-glass pass. backgroundElement
-        # stays opaque so hovered/selected rows keep contrast against it.
         background = "none";
         backgroundPanel = "none";
         backgroundElement = "surface0";

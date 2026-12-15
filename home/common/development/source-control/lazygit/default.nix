@@ -1,3 +1,7 @@
+/**
+  Install Lazygit with custom actions for Commitizen, amending commits and
+  pushing with a lease.
+*/
 { pkgs, lib, ... }: {
   home.packages = [ pkgs.lazygit ];
 

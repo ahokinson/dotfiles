@@ -1,3 +1,7 @@
+/**
+  Save individual videos up to 1080p in `~/Downloads`, with metadata and
+  English subtitles. The cookie source points to the macOS Zen profile.
+*/
 { pkgs, ... }: {
   home.packages = [ pkgs.yt-dlp ];
   xdg.configFile."yt-dlp/config".text = ''

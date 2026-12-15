@@ -1,13 +1,23 @@
-# Shared between NixOS and Darwin: imported by modules/nixos/user/home-manager.nix
-# and modules/darwin/user/home-manager.nix, which each add their own
-# home-manager module import, extra imports/sharedModules, and (nixos only)
-# the cosmic-greeter profile.
-{ config, username, ... }:
+/**
+  Connect Home Manager to the system package set and primary account. Pass
+  `inputs`, `selfPath`, `username` and `hostFacts` to user modules and back up
+  conflicting files with the `hm-backup` suffix.
+*/
+{
+  config,
+  inputs,
+  selfPath,
+  username,
+  ...
+}:
 {
   home-manager = {
+    extraSpecialArgs = {
+      inherit inputs selfPath username;
+      hostFacts = import (selfPath "lib/host-facts.nix") { osConfig = config; };
+    };
     useGlobalPkgs = true;
     useUserPackages = true;
-    # Back up pre-existing real files rather than hard-failing on them.
     backupFileExtension = "hm-backup";
     users.${username} = {
       home.username = username;

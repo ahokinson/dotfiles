@@ -1,5 +1,8 @@
+/**
+  Install Git system-wide so appliances and workstations can use Git-backed
+  flakes independently of Home Manager.
+*/
 { pkgs, ... }: {
-  # ghostty installed via home-manager (programs.ghostty) instead.
   environment.systemPackages = with pkgs; [
     git
   ];

@@ -1,7 +1,11 @@
-# Set exhaustively from `ghostty +show-config --default --docs`, stock values
-# included. Excluded: palette, owned by catppuccin/nix's ghostty module; and
-# keybind and command-palette-entry, which are additive in Ghostty's config
-# format and so cannot drift while undeclared.
+/**
+  Apply the shared terminal font, colors and platform-specific window settings
+  to Ghostty.
+
+  Compare against `ghostty +show-config --default --docs` on upgrades. The
+  theme owns the palette; additive key bindings and command palette entries
+  are intentionally omitted.
+*/
 {
   pkgs,
   lib,
@@ -10,12 +14,9 @@
 }:
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  sharedFonts = import (selfPath "home/common/theme/fonts.nix") { inherit pkgs; };
+  sharedFonts = import (selfPath "shared/theme/fonts.nix") { inherit pkgs; };
 
-  # Ghostty takes these without a leading "#". base and text are the two the
-  # window chrome needs, matching what catppuccin/nix's ghostty module sets as
-  # background and foreground; the other two colour the macOS app icon.
-  palette = import (selfPath "home/common/theme/palette.nix");
+  palette = import (selfPath "shared/theme/palette.nix");
   chrome = builtins.mapAttrs (_: lib.removePrefix "#") {
     inherit (palette)
       base
@@ -33,8 +34,6 @@ in
     macos-icon-ghost-color = chrome.overlay0;
     macos-icon-screen-color = chrome.crust;
 
-    # "hidden" removes the titlebar; the blank title below is belt and
-    # braces. The Linux equivalent is window-decoration further down.
     macos-titlebar-style = "hidden";
     title = " ";
 
@@ -44,7 +43,6 @@ in
     font-size = sharedFonts.pointSize;
     font-thicken = true;
 
-    # --- Everything below pins the shipped default explicitly ----------
     font-style = "default";
     font-style-bold = "default";
     font-style-italic = "default";
@@ -54,8 +52,6 @@ in
     font-shaping-break = "cursor";
     alpha-blending = "native";
     grapheme-width-method = "unicode";
-    # background/foreground are the exception: pinning their shipped
-    # defaults would override the active theme.
     background-image-opacity = 1;
     background-image-position = "center";
     background-image-fit = "contain";
@@ -70,8 +66,6 @@ in
     mouse-shift-capture = false;
     mouse-reporting = true;
     mouse-scroll-multiplier = "precision:1,discrete:3";
-    # Not the shipped default (1): repo-wide frosted-glass transparency,
-    # matched to fuzzel's own alpha (background-blur stays off below).
     background-opacity = 0.867;
     background-opacity-cells = false;
     background-blur = false;
@@ -128,7 +122,6 @@ in
     initial-window = true;
     undo-timeout = "5s";
     shell-integration = "detect";
-    # no-title: shell integration would otherwise override the blank title.
     shell-integration-features = "cursor,no-sudo,no-title,no-ssh-env,no-ssh-terminfo,path";
     osc-color-report-format = "16-bit";
     vt-kam-allowed = false;
@@ -143,9 +136,7 @@ in
     async-backend = "auto";
   }
   // lib.optionalAttrs isDarwin {
-    # Option acts as Alt, for word-jump bindings.
     macos-option-as-alt = true;
-    # ghostty-bin is nix-pinned; Sparkle would update the binary underneath it.
     auto-update = "off";
 
     macos-non-native-fullscreen = false;
@@ -159,9 +150,6 @@ in
     macos-shortcuts = "ask";
   }
   // lib.optionalAttrs (!isDarwin) {
-    # No titlebar or window controls; COSMIC keybinds replace them
-    # (home/linux/desktop/sessions/cosmic/shortcuts.nix). "none" drops the whole frame, unlike
-    # gtk-titlebar = false, which leaves rounded corners and a bare bar.
     window-decoration = "none";
 
     linux-cgroup = "never";
@@ -170,8 +158,6 @@ in
     gtk-single-instance = "detect";
     gtk-tabs-location = "top";
 
-    # The titlebar colors below are ignored under "auto"; this is what makes
-    # them apply.
     window-theme = "ghostty";
     window-titlebar-background = chrome.base;
     window-titlebar-foreground = chrome.text;

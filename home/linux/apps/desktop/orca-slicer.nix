@@ -1,4 +1,7 @@
+/**
+  Install OrcaSlicer for preparing G-code for the Prusa Mini+.
+*/
 { pkgs, ... }:
 {
-  home.packages = [ pkgs.orca-slicer ]; # gcode for the Prusa Mini+
+  home.packages = [ pkgs.orca-slicer ];
 }

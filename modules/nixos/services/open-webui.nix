@@ -1,3 +1,11 @@
+/**
+  Serve the local Ollama frontend with the shared dark theme. A companion
+  systemd service applies model settings to Open WebUI.
+
+  Authentication is disabled, so keep the listener on loopback and use an SSH
+  tunnel for remote access. The companion unit updates database-backed model
+  metadata that environment variables cannot reset.
+*/
 {
   config,
   pkgs,
@@ -6,20 +14,16 @@
   ...
 }:
 let
-  themeCss = import (selfPath "home/common/apps/ai/open-webui/theme.nix") { inherit pkgs selfPath; };
+  themeCss = import (selfPath "shared/theme/open-webui.nix") { inherit pkgs; };
 
-  # Model settings that only exist as Open WebUI's DB-backed model metadata,
-  # not an env var - not a PersistentConfig setting, so ENABLE_PERSISTENT_CONFIG
-  # doesn't reset them, and they're safe to (re-)apply on every boot. Extend
-  # this attrset for other such settings; the service below stays generic.
   openWebuiModelDefaults = {
-    meta.capabilities.builtin_tools = false; # attached to every request otherwise; local models without tool-call training reject it outright.
+    meta.capabilities.builtin_tools = false;
     params = { };
     access_grants = [
       {
         resource_type = "model";
         principal_type = "user";
-        principal_id = "*"; # public - BYPASS_MODEL_ACCESS_CONTROL doesn't exist in current open-webui, this is the real mechanism.
+        principal_id = "*";
         permission = "read";
       }
     ];
@@ -38,7 +42,7 @@ in
 {
   services.open-webui = {
     enable = true;
-    host = "127.0.0.1"; # WEBUI_AUTH=False below: loopback only, reach it over an SSH tunnel.
+    host = "127.0.0.1";
     port = 6604;
     environment = {
       ANONYMIZED_TELEMETRY = "false";
@@ -97,8 +101,6 @@ in
     ];
   };
 
-  # WEBUI_AUTH=False means sign-in always resolves to this same fixed,
-  # hardcoded admin@localhost/admin pair - not a secret to protect.
   systemd.services.open-webui-model-settings = {
     after = [ "open-webui.service" ];
     wants = [ "open-webui.service" ];

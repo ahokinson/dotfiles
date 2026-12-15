@@ -1,6 +1,7 @@
-# Replaces zsh's ctrl-r with atuin's search over synced history. zsh's own
-# history files stay authoritative for the shell; atuin only adds the
-# search UI, so it coexists with oh-my-zsh/powerlevel10k as-is.
+/**
+  Bind Ctrl-R in Zsh to Atuin history search while retaining Zsh's own history
+  files.
+*/
 { pkgs, ... }:
 {
   programs.atuin = {

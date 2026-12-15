@@ -1,26 +1,22 @@
-# `nix fmt` rewrites the tree; `nix flake check` fails if it is not already
-# formatted.
-#
-# Nix-only: the markdown files under home/common are prompt documents, and
-# the vendored SVGs and wallpaper JPGs under home/common/assets can't be nix
-# (a few feed derivations by path, the rest are binary). A formatter would
-# fight both.
+/**
+  Format and lint Nix sources with nixfmt, deadnix and statix. `nix fmt`
+  applies fixes; `nix flake check` verifies the tree. Generated hardware
+  modules retain their original argument lists.
+
+  Configure disabled Statix lints here. The generated `--config` takes
+  precedence over a repository-level `statix.toml`.
+*/
 _: {
   projectRootFile = "flake.nix";
 
-  programs.nixfmt.enable = true; # RFC 166 style
+  programs.nixfmt.enable = true;
   programs.deadnix.enable = true;
 
-  # statix writes its own statix.toml into the store and passes --config, so
-  # one at the repo root is ignored; lints are disabled here instead.
-  # `statix list` names them.
   programs.statix = {
     enable = true;
     disabled-lints = [ ];
   };
 
-  # nixos-generate-config output, reproduced verbatim on a reinstall, so
-  # deadnix must not strip the arguments it declares but never uses.
   settings.formatter.deadnix.excludes = [ "hosts/**/hardware-configuration.nix" ];
 
   settings.global.excludes = [

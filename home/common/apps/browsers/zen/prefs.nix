@@ -1,3 +1,7 @@
+/**
+  Serialize the preference set in `data.nix` as a `user.js` store file for the
+  Zen activation step.
+*/
 {
   pkgs,
   lib,
@@ -5,7 +9,7 @@
   ...
 }:
 let
-  prefs = import (selfPath "home/common/apps/browsers/zen/data.nix") { inherit pkgs selfPath; };
+  prefs = import ./data.nix { inherit pkgs selfPath; };
 
   toPrefLiteral =
     value:

@@ -1,14 +1,16 @@
+/**
+  Configure Delta as a Git pager with the same syntax theme as bat and colors
+  from the shared palette.
+*/
 { selfPath, ... }:
 let
-  palette = import (selfPath "home/common/theme/palette.nix");
+  palette = import (selfPath "shared/theme/palette.nix");
   themeName = import (selfPath "home/common/terminal/bat/theme-name.nix");
 in
 {
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
-    # Ported from catppuccin/delta's `[delta "catppuccin-mocha"]` block.
-    # syntax-theme resolves against the bat theme in home/common/terminal/bat.
     options = {
       syntax-theme = themeName;
       dark = true;
@@ -25,7 +27,6 @@ in
       line-numbers-plus-style = "bold ${palette.green}";
       line-numbers-right-style = palette.overlay0;
       line-numbers-zero-style = palette.overlay0;
-      # Blended with syntax, not plain palette colors, so kept as literals.
       minus-emph-style = "bold syntax #694559";
       minus-style = "syntax #493447";
       plus-emph-style = "bold syntax #4e6356";
@@ -34,7 +35,6 @@ in
         "bold purple => syntax #5b4e74, bold blue => syntax #445375, "
         + "bold cyan => syntax #446170, bold yellow => syntax #6b635b";
 
-      # Blue underline hunk headers with no filename, overriding the base color.
       hunk-header-line-number-style = "bold ${palette.subtext0}";
       "hunk-header-style" = "line-number syntax";
       "hunk-header-decoration-style" = "${palette.blue} ul";

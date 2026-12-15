@@ -1,5 +1,7 @@
-# cosmic-manager encodes Rust `Option` and enum types over RON as tagged
-# attrsets. These two shapes recur across the cosmic/* modules.
+/**
+  Wrap optional values, enum variants and raw RON in the tagged attribute sets
+  expected by cosmic-manager.
+*/
 {
   ronOptional = value: {
     __type = "optional";

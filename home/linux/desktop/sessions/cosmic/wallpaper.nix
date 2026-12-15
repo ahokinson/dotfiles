@@ -1,8 +1,7 @@
-# The same tower, submerged: home/darwin/desktop/wallpaper.nix uses the dry, lit
-# version for real macOS. Both are NixOS on Apple hardware, so isApple here
-# means Asahi specifically.
-# cosmic-manager writes cosmic-bg's config directly, so it applies at
-# activation with no login-time script.
+/**
+  Choose the workstation wallpaper for both the COSMIC user session and
+  greeter according to the host's Asahi status.
+*/
 {
   selfPath,
   hostFacts,
@@ -24,8 +23,6 @@ in
         value = [ wallpaper ];
       };
 
-      # No field here has a default in cosmic-manager's wallpapers submodule,
-      # so all are mandatory once the list is non-empty.
       filter_by_theme = false;
       filter_method = {
         __type = "enum";

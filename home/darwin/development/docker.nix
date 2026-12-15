@@ -1,17 +1,15 @@
-# Work Mac only. Podman machine's remote client talks to a service running
-# inside its Linux VM, which is what actually does registry auth - so a
-# credHelpers binary installed on the macOS host (see cloud.nix) never gets
-# exercised. Docker's CLI resolves credHelpers itself, host-side, before
-# talking to colima's VM, so the same credential helper actually works here.
+/**
+  Start Colima during work Mac activation and configure Docker to use the
+  Amazon ECR credential helper.
+
+  Docker resolves registry credential helpers on the host. Podman's remote
+  service would instead look for them inside its VM.
+*/
 { pkgs, lib, ... }:
 {
   home.packages = [
     pkgs.colima
-    # Client-only on Darwin; bundles the buildx/compose plugins already.
     pkgs.docker
-    # config.json's credsStore falls back to osxkeychain for anything
-    # outside credHelpers' registries (e.g. Docker Hub); Rancher Desktop
-    # used to be what provided that binary on PATH.
     pkgs.docker-credential-helpers
   ];
 
@@ -42,9 +40,6 @@
       fi
     '';
 
-    # Registry hostnames aren't committed here (an AWS account ID is
-    # exposure this repo's public GitHub mirror doesn't need) - they live in
-    # ~/.reggora/ecr-registries, one per line, read at activation time.
     dockerEcrAuth = lib.hm.dag.entryAfter [ "colima" ] ''
       registriesFile="$HOME/.reggora/ecr-registries"
       authFile="$HOME/.docker/config.json"

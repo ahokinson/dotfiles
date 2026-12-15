@@ -1,7 +1,10 @@
-# pkgs.brlcad installs archer/mged but ships no .desktop entry or app icon,
-# unlike every other GUI package here - its own packaging assets
-# (misc/debian/archer.desktop, misc/debian/icons/*/brlcad.png upstream)
-# aren't wired into the nixpkgs derivation, so both are synthesized here.
+/**
+  Package a themed BRL-CAD launcher and desktop entry so Archer appears in the
+  application grid.
+
+  The nixpkgs build omits upstream desktop assets. The local launcher supplies
+  those assets and applies the theme to the Tcl/Tk interface.
+*/
 {
   pkgs,
   lib,
@@ -9,25 +12,8 @@
   ...
 }:
 let
-  palette = import (selfPath "home/common/theme/palette.nix");
+  palette = import (selfPath "shared/theme/palette.nix");
 
-  # Archer's own preferences file: plain "set mFoo bar" lines it reads with
-  # a bare `eval` per line (src/tclscripts/archer/Archer.tcl's
-  # readPreferences), so any key left out here just keeps Archer's builtin
-  # default instead of erroring. Covers the 3D view's informational overlays
-  # only - mViewAxesColor/mModelAxesColor deliberately untouched, since the
-  # X/Y/Z gizmo's red/green/blue is a spatial convention, not decoration.
-  # Archer rewrites this file wholesale on its own "Save preferences", so a
-  # value changed from inside the app will be overwritten back to this on
-  # the next home-manager switch - same as every other Nix-managed dotfile
-  # here.
-  #
-  # mBackgroundColor/mFBBackgroundColor used to be stuck on the nine named
-  # colors cadwidgets::Ged::get_rgb_color recognized (Grey/Black/Navy/Blue/
-  # Cyan/Green/Magenta/Red/Yellow/White, silently white for anything else,
-  # hex included) - patched below (brlcadThemed's Ged.tcl substitution) to
-  # fall back to real Tk color resolution instead of giving up, so hex works
-  # here same as every other field.
   archerrc = ''
     set mBackgroundColor "${palette.base}"
     set mFBBackgroundColor "${palette.base}"
@@ -45,15 +31,6 @@ let
     set mRtWizardNonEdgeColor "${palette.surface2}"
   '';
 
-  # Classic Tk widget chrome (menus, buttons, panels, dialogs) - the part
-  # .archerrc doesn't reach. Scoped under the "Archer" resource class
-  # (confirmed via `xprop WM_CLASS` on a running instance: instance
-  # "archer0", class "Archer") rather than a bare "*" wildcard, so this
-  # doesn't reskin mged or any other stray Tk app on the same X server.
-  # Best-effort only: a handful of Archer's own dialogs (e.g. the
-  # preferences panel) set their background in code via a hardcoded Tcl
-  # constant, which always wins over the resource database, so those stay
-  # gray regardless.
   archerXresources = pkgs.writeText "archer.xresources" ''
     Archer*background: ${palette.base}
     Archer*foreground: ${palette.text}
@@ -79,44 +56,6 @@ let
     Archer*Scrollbar.troughColor: ${palette.mantle}
   '';
 
-  # The real fix for the chrome archerXresources can't reach: ArcherCore.tcl
-  # sets its LABEL_BACKGROUND_COLOR class variable once, at class-definition
-  # time, to `[::ttk::style lookup label -background]` - and dozens of call
-  # sites read it back as a plain color string wherever they build a widget
-  # (the primary toolbar, ArcherCore's own top-level background, every
-  # secondary dialog). The Tree panel is a real ttk::treeview with no
-  # explicit color at all, so it's driven by ttk styles directly. Both
-  # trace back to one thing: whatever ttk theme is active when
-  # share/tclscripts/archer/init/archer_launch.tcl runs
-  # `::ttk::style theme use clam`, right before it loads Archer's classes -
-  # so configuring the styles immediately after that line, before
-  # `package require Archer` evaluates, recolors all of it at the source
-  # instead of fighting each call site.
-  #
-  # Patched as a copy of the already-built pkgs.brlcad rather than an
-  # overlay/overrideAttrs on the derivation itself, since the latter would
-  # force a full from-source rebuild (brlcad has no binary cache) just to
-  # change one text file. symlinkJoin mirrors the whole closure as symlinks
-  # and only archer_launch.tcl needs to become a real file to edit.
-  # wrapProgram's BRLCAD_ROOT matters more than it looks: bu_dir() resolves
-  # BU_DIR_DATA from the running binary's own realpath by default (through
-  # any symlink, straight back to the original pkgs.brlcad store path,
-  # which would silently load the unpatched script) - but it checks
-  # BRLCAD_ROOT first and returns immediately if set
-  # (src/libbu/dir.c's _bu_dir_brlcad_root), so this is what actually makes
-  # $out/share/tclscripts/... the one that gets read.
-  #
-  # Also carries `option add` lines for the classic (non-ttk) menu
-  # dropdowns: the File/Display/Modes/etc. cascades are plain Tk `menu`
-  # widgets with no color option set anywhere in Archer's code, so ttk
-  # styles never reach them and they render with Tk's compiled-in stock
-  # white/black look. `option add` populates Tk's own in-process option
-  # database directly - unlike the xrdb-merged X resources in
-  # archerXresources below, which sit on the X server and this app largely
-  # doesn't consult, this is what actually reaches a classic widget that
-  # never sets its own color. NB: this whole block is spliced into a
-  # single-quoted shell string in brlcadThemed's postBuild, so no
-  # apostrophes here even in comments.
   ttkThemeOverrides = ''
     ::ttk::style configure . -background "${palette.base}" -foreground "${palette.text}" -fieldbackground "${palette.crust}"
     ::ttk::style configure TLabel -background "${palette.base}" -foreground "${palette.text}"
@@ -215,11 +154,6 @@ let
   };
 in
 {
-  # BRL-CAD's own bin/tree (a geometry-tree CLI tool) collides with pkgs.tree
-  # (home/common/packages/catalog/system/filesystem.nix, the directory
-  # lister everyone actually means by `tree`); lowPrio makes buildEnv keep
-  # the latter and drop BRL-CAD's on conflict, rather than failing the
-  # whole profile build. Every other BRL-CAD binary is unaffected.
   home.packages = [ (lib.lowPrio brlcadThemed) ];
 
   home.file.".archerrc".text = archerrc;
@@ -236,15 +170,6 @@ in
     ];
   };
 
-  # Archer's OpenGL display manager (ogl_configureWin_guts) draws canvas text
-  # with old X11 core bitmap fonts (9x15, Adobe Courier), which XWayland
-  # never gets a path to here: neither cosmic nor sway go through
-  # services.xserver (the thing that normally wires font-misc-misc/
-  # font-adobe-75dpi into Xorg's FontPath), so XWayland starts with only
-  # "built-ins". Missing fonts make the canvas configure call throw on every
-  # resize, leaving Archer's 3D view permanently blank. xset registers a
-  # path at runtime; graphical-session.target is generic enough to fire
-  # under either session.
   systemd.user.services.brlcad-x11-fonts = {
     Unit = {
       Description = "Register legacy X11 core fonts for BRL-CAD's OpenGL display manager";
@@ -262,10 +187,6 @@ in
     };
   };
 
-  # Chrome half of the Catppuccin theme (archerXresources above); merged
-  # into the X server's RESOURCE_MANAGER property the same way the font
-  # path gets registered, since Tk apps read the resource database once at
-  # widget-creation time, not from any file Archer itself would notice.
   systemd.user.services.brlcad-x11-theme = {
     Unit = {
       Description = "Merge Catppuccin X resources for Archer's Tk chrome";

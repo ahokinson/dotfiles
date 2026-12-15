@@ -1,5 +1,7 @@
-# The package is chosen per platform in package.nix; the Catppuccin theme
-# comes from catppuccin/nix's ghostty module, not from this directory.
+/**
+  Enable Ghostty and Zsh integration. The package and terminal settings are
+  selected separately; the shared theme module supplies Catppuccin.
+*/
 {
   imports = [
     ./package.nix

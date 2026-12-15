@@ -1,3 +1,7 @@
+/**
+  Assemble build, lint and debugging tools with the TeX packages needed for
+  document generation.
+*/
 { pkgs, ... }:
 with pkgs;
 [

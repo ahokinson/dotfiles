@@ -1,19 +1,11 @@
-# No nixpkgs Darwin build of Chromium exists, and Homebrew's own chromium
-# cask has been disabled since 2026-09-01 for failing Gatekeeper (unsigned
-# regardless of distribution channel), so this fetches Google's own unsigned
-# continuous-build snapshot (arm64 - all three Mac hosts are Apple Silicon)
-# directly. $out/Applications/Chromium.app is the shape home-manager's own
-# home.packages scanning expects (pathsToLink "/Applications"), so listing it
-# there is all that's needed - no activation script, no manual copy.
-#
-# Unsigned build: first launch needs one manual right-click -> Open per
-# machine to clear Gatekeeper's quarantine flag, the accepted cost of not
-# depending on Homebrew here.
-#
-# To bump the pinned build: check
-# https://storage.googleapis.com/chromium-browser-snapshots/Mac_Arm/LAST_CHANGE
-# for the current build number, update chromiumBuild, then build with hash
-# set back to lib.fakeHash - it fails with the real hash to paste in.
+/**
+  Install a pinned Chromium application bundle on macOS. The Darwin system
+  module writes the managed policy independently.
+
+  The upstream ARM64 snapshot is unsigned and may need manual approval on
+  first launch. When updating `chromiumBuild`, refresh the archive hash
+  against the corresponding `Mac_Arm` snapshot.
+*/
 { pkgs, ... }:
 let
   chromiumBuild = "1696981";

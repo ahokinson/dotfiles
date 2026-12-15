@@ -1,6 +1,7 @@
-# Shared between NixOS and Darwin: imported by modules/nixos/core/user.nix
-# and modules/darwin/system/account.nix, whose own account definitions
-# otherwise diverge too much to share.
+/**
+  Enable Zsh system-wide so platform account modules can use it as the login
+  shell.
+*/
 _: {
   programs.zsh.enable = true;
 }

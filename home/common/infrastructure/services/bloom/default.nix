@@ -1,3 +1,7 @@
+/**
+  Configure Bloom's tool menu with Neovim selected initially. Launch Claude on
+  the work Mac and OpenCode elsewhere.
+*/
 {
   pkgs,
   lib,

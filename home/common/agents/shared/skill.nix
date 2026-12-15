@@ -1,8 +1,8 @@
-# Renders SKILL.md under `prefix/<name>` for each skill: per-tool frontmatter
-# generated from `skills` plus the shared body
-# (home/common/agents/shared/skills/<name>/body.md), and copies that skill's
-# references/ alongside it when it has one. `claude` and `opencode` take a
-# prefix and share body content without sharing frontmatter.
+/**
+  Return `claude` and `opencode` renderers. Each takes a destination prefix
+  and returns Home Manager file entries for each `SKILL.md` and any adjacent
+  references. The tools share Markdown bodies but use different frontmatter.
+*/
 { selfPath, lib }:
 let
   skills = {

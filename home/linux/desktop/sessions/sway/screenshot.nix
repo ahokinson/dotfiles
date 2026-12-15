@@ -1,7 +1,7 @@
-# cosmic-screenshot (home/linux/desktop/sessions/cosmic/shortcuts.nix) only works inside
-# cosmic-session; grim+slurp is the wlroots-ecosystem equivalent, bound to
-# the same Ctrl+Shift+3/4 keys in compositor.nix. grim doesn't create its
-# output directory.
+/**
+  Install grim and slurp and create the output directory used by Sway's
+  screenshot shortcuts.
+*/
 { pkgs, ... }:
 {
   home.packages = [

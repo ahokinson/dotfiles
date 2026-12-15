@@ -1,10 +1,10 @@
-# Manual/float-first tiling: windows float by default, bsp is opt-in per
-# space via a skhd hotkey (see home/darwin/apps/desktop/lifesaver.nix for the
-# keybindings). enableScriptingAddition stays off deliberately — it needs SIP
-# partially disabled, and nix-darwin's SA loader re-signs against a fresh
-# /nix/store path on every rebuild, which is a known way to crash-loop
-# Dock.app (nix-darwin#750). Everything here (focus/swap/resize/grid/layout)
-# works fine under plain Accessibility permission without it.
+/**
+  Run yabai with floating windows by default and optional tiling per space.
+  Requires Accessibility permission; Home Manager supplies the skhd bindings.
+
+  The scripting addition stays disabled: it requires changes to SIP and can
+  cause Dock restart loops after a rebuild (nix-darwin issue 750).
+*/
 {
   services.yabai = {
     enable = true;

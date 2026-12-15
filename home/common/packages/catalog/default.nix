@@ -1,6 +1,8 @@
-# Every catalog module receives the same context argument and returns a flat
-# package list. Category entrypoints compose their focused leaves; keep
-# home-manager options in ../default.nix.
+/**
+  Return a flat package list for Home Manager. Every category and leaf accepts
+  the same context: `pkgs`, `lib`, `isDarwin`, `forWork` and `sharedFonts`.
+  Keep Home Manager options in the parent module.
+*/
 args:
 builtins.concatLists [
   (import ./development args)

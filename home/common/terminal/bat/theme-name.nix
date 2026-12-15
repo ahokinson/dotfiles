@@ -1,4 +1,5 @@
-# The literal bat/default.nix's config.theme/themes.<name> and
-# git/delta.nix's syntax-theme have to agree on. Shared so the two can't
-# drift.
+/**
+  Return the exact theme name shared by bat's theme registry and Delta's
+  syntax highlighter.
+*/
 "Catppuccin Mocha"

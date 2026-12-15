@@ -1,3 +1,8 @@
+/**
+  Configure Busy NAS with a local workspace under `~/Local/Developer` and
+  remote snapshots on `pi-nas.home.arpa`. Keep the workspace off the network
+  mount.
+*/
 {
   config,
   username,
@@ -13,8 +18,6 @@ let
       ".config/busy-nas/config.toml";
 in
 {
-  # No overlays.default of its own (see overlays/default.nix's comment), so
-  # reached directly here rather than through pkgs.busy-nas.
   home.packages = [ inputs.busy-nas.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
   home.file."${configPath}".text = ''

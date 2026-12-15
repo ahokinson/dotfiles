@@ -1,5 +1,7 @@
+/**
+  Install Zsh startup fragments and `.hushlogin` in the user's home directory.
+*/
 _: {
-  # Kept byte-for-byte as upstream has them.
   home.file.".hushlogin".text = "";
   home.file.".zsh/options.zsh".text = ''
     # History

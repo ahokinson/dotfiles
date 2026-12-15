@@ -1,6 +1,7 @@
-# Prebuilt database, so there is never a local indexing pass. Replaces
-# command-not-found, whose channel database a flakes-only system never
-# populates. Also brings comma: `, <cmd>` runs a binary without installing it.
+/**
+  Use the prebuilt nix-index database for command lookup and `comma`. NixOS
+  disables the competing channel-based command-not-found handler.
+*/
 { inputs, ... }: {
   imports = [ inputs.nix-index-database.homeModules.default ];
 

@@ -1,11 +1,11 @@
-# programs.chromium here is nixpkgs' own NixOS module
-# (nixos/modules/programs/chromium.nix) - writes
-# /etc/chromium/policies/managed/extra.json from extraOpts. The package
-# itself comes from home/common/apps/browsers/chromium (home-manager).
+/**
+  Install the shared managed policy as Chromium JSON on NixOS. The user module
+  selects the browser package.
+*/
 { selfPath, ... }:
 {
   programs.chromium = {
     enable = true;
-    extraOpts = import (selfPath "home/common/apps/browsers/chromium/policy.nix");
+    extraOpts = import (selfPath "shared/browsers/chromium-policy.nix");
   };
 }

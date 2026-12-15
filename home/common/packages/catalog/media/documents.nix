@@ -1,3 +1,6 @@
+/**
+  Provide document conversion, PDF tools and syntax highlighting.
+*/
 { pkgs, ... }:
 with pkgs;
 [

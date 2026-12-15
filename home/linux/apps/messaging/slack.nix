@@ -1,12 +1,13 @@
-# pkgs.slack has no aarch64-linux build; the Asahi hosts get slacky, an
-# unofficial ARM64 Linux client.
+/**
+  Install Slack on x86 Linux and the unofficial Slacky client on Asahi, where
+  the official package is unavailable.
+*/
 { pkgs, hostFacts, ... }:
 let
   inherit (hostFacts) isApple;
 in
 {
   home.packages = [
-    # ghostty installed via programs.ghostty (home/common/terminal/ghostty) instead.
     (if isApple then pkgs.slacky else pkgs.slack)
   ];
 }

@@ -1,8 +1,11 @@
+/**
+  Enable Zsh completion and shared, deduplicated history. Oh My Zsh loads the
+  highlighting and suggestion plugins separately.
+*/
 _: {
   programs.zsh = {
     enable = true;
     enableCompletion = true;
-    # Loaded as OMZ plugins instead (plugins.nix); this would double-source.
     autosuggestion.enable = false;
     syntaxHighlighting.enable = false;
 
@@ -20,7 +23,6 @@ _: {
       vim = "nvim";
     };
 
-    # Sourced for non-interactive shells too, unlike initContent.
     envExtra = ''
       export PATH="$HOME/.local/bin:$PATH"
       export XDG_CONFIG_HOME="$HOME/.config"

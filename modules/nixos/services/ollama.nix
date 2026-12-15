@@ -1,16 +1,20 @@
-# studio-m1-max and framework13-amd-ryzen. ollama-vulkan over ollama-rocm
-# even on the Framework's AMD iGPU - RADV needs no rocmOverrideGfx fussing,
-# and it's the only option on the Studio's Asahi driver anyway.
+/**
+  Run Ollama with Vulkan acceleration and pull the model IDs declared in
+  `shared/ai/models.nix`.
+
+  Vulkan supports both the Framework's AMD graphics and the Studio's Asahi
+  driver. The API listens on loopback for Open WebUI.
+*/
 { pkgs, selfPath, ... }:
 {
   services.ollama = {
     enable = true;
     package = pkgs.ollama-vulkan;
-    host = "127.0.0.1"; # loopback - open-webui.nix is the only client
+    host = "127.0.0.1";
     environmentVariables = {
       OLLAMA_MAX_LOADED_MODELS = "1";
     };
-    loadModels = builtins.attrNames (import (selfPath "modules/nixos/services/models.nix"));
+    loadModels = builtins.attrNames (import (selfPath "shared/ai/models.nix"));
     syncModels = true;
   };
 

@@ -1,6 +1,7 @@
-# macstudio-m1-max only. home/darwin/development/podman.nix only starts the podman
-# machine on `home-manager switch`, never at boot - this LaunchDaemon
-# closes that gap.
+/**
+  Start the Mac Studio's Podman VM at boot through a launchd daemon. Home
+  Manager provisions the VM under the primary user's account.
+*/
 {
   pkgs,
   config,
@@ -29,15 +30,12 @@ in
       UserName = username;
       EnvironmentVariables.HOME = homeDir;
       RunAtLoad = true;
-      StartInterval = 300; # one-shot check-and-start, so poll rather than KeepAlive
+      StartInterval = 300;
       StandardOutPath = "${homeDir}/Library/Logs/podman-machine-boot.log";
       StandardErrorPath = "${homeDir}/Library/Logs/podman-machine-boot.log";
     };
   };
 
-  # gvproxy, not open-webui, is what actually listens on the LAN-facing
-  # port - it's nix-built/ad-hoc-signed, which the Application Firewall
-  # can silently block or prompt for.
   system.activationScripts.postActivation.text = ''
     /usr/libexec/ApplicationFirewall/socketfilterfw --add ${pkgs.gvproxy}/bin/gvproxy || true
     /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp ${pkgs.gvproxy}/bin/gvproxy || true

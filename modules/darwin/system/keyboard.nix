@@ -1,3 +1,7 @@
+/**
+  Map Caps Lock to Control and keep the other macOS modifier mappings in their
+  normal positions.
+*/
 _: {
   system.keyboard.enableKeyMapping = true;
   system.keyboard.remapCapsLockToControl = true;

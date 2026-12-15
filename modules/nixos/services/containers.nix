@@ -1,5 +1,7 @@
-# The Linux-native counterpart to `podman machine` on the Darwin hosts
-# (home/darwin/development/podman.nix).
+/**
+  Run Podman natively with Docker-compatible commands and socket access.
+  Enable DNS on the default container network.
+*/
 _: {
   virtualisation.podman = {
     enable = true;

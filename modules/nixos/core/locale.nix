@@ -1,3 +1,7 @@
+/**
+  Use US English locale settings and default to the America/New_York time
+  zone.
+*/
 { lib, ... }: {
   time.timeZone = lib.mkDefault "America/New_York";
 

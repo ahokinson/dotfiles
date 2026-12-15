@@ -1,3 +1,7 @@
+/**
+  Install Lazydocker and write its user interface settings to the XDG
+  configuration directory.
+*/
 { pkgs, lib, ... }: {
   home.packages = [ pkgs.lazydocker ];
 

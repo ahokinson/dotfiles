@@ -1,3 +1,7 @@
+/**
+  Use eza for Zsh listing aliases with Git status, automatic icons and a tree
+  view.
+*/
 _: {
   programs.eza = {
     enable = true;

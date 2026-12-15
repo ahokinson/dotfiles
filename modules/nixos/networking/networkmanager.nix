@@ -1,5 +1,7 @@
+/**
+  Enable NetworkManager. Hardware modules select any device-specific Wi-Fi
+  backend or power-saving overrides.
+*/
 _: {
   networking.networkmanager.enable = true;
-  # Per-chip workarounds live with the host that has the chip: framework13's
-  # MT7925 opt-out in its default.nix, the Asahi backend in asahi-common.nix.
 }

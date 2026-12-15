@@ -1,5 +1,30 @@
-# Maps a subset of docs/system.md/SOUL.md under `prefix`, for the caller to
-# merge into its own home.file/xdg.configFile. Used by claude, opencode.
+/**
+  Map selected shared documents into Home Manager file entries under a
+  caller-supplied prefix. The `docs` directory is linked recursively.
+
+  # Inputs
+
+  `selfPath`
+
+  : Resolve a path from the flake root.
+
+  `prefix`, `names`
+
+  : Destination directory followed by a list of names under `agents/shared`.
+
+  # Type
+
+  ```
+  { selfPath } -> String -> [ String ] -> AttrSet
+  ```
+
+  # Examples
+
+  ```nix
+  let files = import ./home/common/agents/shared { inherit selfPath; }; in
+  files ".claude" [ "docs" "SOUL.md" ]
+  ```
+*/
 { selfPath }:
 prefix: names:
 builtins.listToAttrs (

@@ -1,5 +1,8 @@
+/**
+  Install a sample work identity. Copy it to `~/.gitconfig-work` and supply
+  the actual name and email locally.
+*/
 _: {
-  # Template; the real ~/.gitconfig-work is filled in by hand.
   home.file.".gitconfig-work.example".text = ''
     # Work Git identity.
     # Copy to ~/.gitconfig-work and fill in real values.

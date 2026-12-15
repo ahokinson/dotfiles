@@ -1,5 +1,7 @@
-# darwin takes the signed macOS binary: pkgs.ghostty has no darwin platform
-# support.
+/**
+  Choose the signed Ghostty binary on macOS and the nixpkgs source build on
+  Linux.
+*/
 { pkgs, ... }:
 {
   programs.ghostty.package =

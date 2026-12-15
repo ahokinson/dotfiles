@@ -1,5 +1,8 @@
-# The fonts and family strings, in one place. Read by home/common/packages/default.nix,
-# modules/darwin/system and home/linux/desktop/sessions/cosmic/theme.nix.
+/**
+  Return font packages, the monospace and general family names, and the
+  terminal font size in points. Darwin installs the packages system-wide;
+  Linux installs them through Home Manager.
+*/
 { pkgs }:
 {
   packages = with pkgs; [
@@ -17,6 +20,5 @@
   monoFamily = "MesloLGS Nerd Font Mono";
   generalFamily = "MesloLGS Nerd Font";
 
-  # Read by both ghostty and COSMIC; change here to resize everything.
   pointSize = 10;
 }

@@ -1,3 +1,7 @@
+/**
+  Configure the primary user's home under `/Users` and select the nixpkgs
+  build of Zsh as the login shell.
+*/
 {
   pkgs,
   username,
@@ -7,7 +11,6 @@
 {
   imports = [ (selfPath "modules/shared/nix/shell.nix") ];
 
-  # nixpkgs zsh as the login shell, not the stock macOS one.
   users.users.${username} = {
     name = username;
     home = "/Users/${username}";

@@ -1,5 +1,10 @@
-# On-access scanning is fanotify-based and blocks the open until the scan
-# finishes, so it is pointed at ~/Downloads rather than all of /home.
+/**
+  Scan downloads on access and update ClamAV signatures. Limit the watch to
+  the user's Downloads directory because scanning blocks file opens.
+
+  Start the daemon with existing signatures instead of making the greeter wait
+  for network access. The updater refreshes signatures independently.
+*/
 {
   config,
   lib,
@@ -18,8 +23,5 @@
     };
   };
 
-  # Upstream has clamd wait on freshclam, which waits on network-online:
-  # ~5s of failed lookup on every boot, and the greeter waits behind it.
-  # clamd loads the signatures already on disk; the updater has its own timer.
   systemd.services.clamav-daemon.after = lib.mkForce [ ];
 }

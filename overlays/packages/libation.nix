@@ -1,14 +1,12 @@
-# Libation isn't in nixpkgs. Upstream's own flake.nix is only a `nix
-# develop` devShell for contributors (hardcoded x86_64-linux, no
-# packages.default), so nothing to consume from it directly. This instead
-# wraps upstream's prebuilt release binaries, which cover Linux amd64+arm64
-# (.deb/.rpm) and macOS arm64+x64 (.dmg) - a from-source build would need a
-# NuGet deps lock generated via a working Nix daemon, unavailable here.
-#
-# Version bumps: update `version` and the per-system `hash` below, both from
-# https://github.com/rmcrackan/Libation/releases. The first build after a
-# bump fails on a hash mismatch for whichever hash is now stale - paste the
-# real one in from the error.
+/**
+  Expose Libation from the upstream release for each supported platform.
+  Revisit this package when nixpkgs or upstream provides a suitable
+  derivation.
+
+  Update `version` and the per-platform hashes together from the upstream
+  Libation releases. The wrappers consume Linux and macOS binaries rather than
+  the contributor development shell.
+*/
 { final, lib }:
 let
   version = "14.1.0";
@@ -40,13 +38,6 @@ let
     mainProgram = "Libation";
   };
 
-  # Avalonia's X11 backend, WebKitGTK for Avalonia.Controls.WebView, and
-  # OpenSSL for System.Security.Cryptography.Native.OpenSsl are all resolved
-  # by .NET's own managed DllImport loader rather than the ELF loader, so
-  # they need LD_LIBRARY_PATH, not RPATH: confirmed by testing both ways
-  # directly - autoPatchelfHook's runtimeDependencies (RPATH) left
-  # libX11/libssl unresolved at runtime even with both visibly in the
-  # RUNPATH; wrapping with LD_LIBRARY_PATH fixed both.
   linuxRuntimeLibs = with final; [
     (lib.getLib openssl)
     libx11
@@ -71,18 +62,11 @@ let
       makeWrapper
     ];
 
-    # From the .deb's actual ELF NEEDED entries (readelf -d on every bundled
-    # .so): libstdc++/libgcc_s and libfontconfig. Everything else the
-    # self-contained publish needs is bundled alongside the binaries
-    # already.
     buildInputs = with final; [
       stdenv.cc.cc.lib
       fontconfig
     ];
 
-    # libcoreclrtraceptprovider.so wants liblttng-ust.so.0 (.NET's optional
-    # EventPipe tracing backend), an old SONAME nixpkgs' current lttng-ust
-    # (2.15.1) doesn't provide. Not needed to run the app.
     autoPatchelfIgnoreMissingDeps = [ "liblttng-ust.so.0" ];
 
     unpackPhase = ''
@@ -91,8 +75,6 @@ let
       runHook postUnpack
     '';
 
-    # Payload layout confirmed from the .deb itself: usr/lib/libation/{
-    # Libation, Hangover, LibationCli} plus usr/share/{applications,icons}.
     installPhase = ''
       runHook preInstall
 
@@ -130,10 +112,6 @@ let
 
     nativeBuildInputs = [ final._7zz ];
 
-    # undmg only understands HFS+ volumes; upstream's arm64 release is
-    # APFS-formatted, hence 7zz instead. It reads straight through the dmg's
-    # container layer to the volume's actual files in one pass - no separate
-    # step to mount or unpack a partition image.
     unpackPhase = ''
       runHook preUnpack
       7zz x -bd -y "$src" -ocontainer >/dev/null

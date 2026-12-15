@@ -1,3 +1,7 @@
+/**
+  Set Git defaults and conditionally include `~/.gitconfig-work` across the
+  home directory on the work Mac or under `~/.local/src` elsewhere.
+*/
 { hostFacts, ... }:
 let
   inherit (hostFacts) forWork;
@@ -32,8 +36,6 @@ in
     includes = [
       {
         path = "~/.gitconfig-work";
-        # On the work Mac, every repo is presumptively a work repo; personal
-        # Macs only apply it under the one directory that holds work clones.
         condition = if forWork then "gitdir:~/" else "gitdir:~/.local/src/";
       }
     ];

@@ -1,8 +1,10 @@
+/**
+  Return the shared font packages on Linux and an empty list on macOS, where
+  the system installs them.
+*/
 {
   isDarwin,
   sharedFonts,
   ...
 }:
-# macOS installs fonts system-wide (modules/darwin/system) and ignores
-# fontconfig, so home-level font packages are Linux-only.
 if isDarwin then [ ] else sharedFonts.packages

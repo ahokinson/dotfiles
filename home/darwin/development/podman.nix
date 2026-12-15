@@ -1,7 +1,7 @@
-# Containers run in a VM here, which needs a one-time `podman machine init`
-# and `start`. A home-manager hook because the VM is per-user state and
-# nix-darwin's activation runs as root. Idempotent: state is checked first,
-# so a repeat switch never re-inits or restarts a running machine.
+/**
+  Initialize the default Podman machine if missing and start it during
+  activation on personal Macs.
+*/
 { pkgs, lib, ... }:
 {
   home.activation.podmanMachine = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

@@ -1,3 +1,11 @@
+/**
+  Configure macOS user preferences and derive the pinned Dock applications
+  from the shared application registry.
+
+  The hot corners select Lock Screen and Mission Control at the top, Screen
+  Saver and Desktop at the bottom. Log out to apply changes to Spaces across
+  displays.
+*/
 {
   config,
   selfPath,
@@ -5,27 +13,21 @@
   ...
 }:
 let
-  # Pinning is opt-in (home/common/theme/dock-apps.nix): only ghostty and zen ask
-  # for it, the rest are listed there for their icons alone. protonvpn has no
-  # darwinApp to pin, having no macOS build at all.
   pinnedApps = builtins.filter (app: (app.pinned or false) && app ? darwinApp) (
-    builtins.attrValues (import (selfPath "home/common/theme/dock-apps.nix"))
+    builtins.attrValues (import (selfPath "shared/theme/dock-apps.nix"))
   );
 in
 {
-  # Set exhaustively, stock values included, so the Macs cannot drift apart.
-  # universalaccess.* is the exception; it has its own module.
   system.defaults = {
     dock.autohide = true;
     dock.magnification = false;
-    # No Finder: macOS pins it regardless, and declaring it duplicates it.
     dock.persistent-apps = map (
       app: "${config.users.users.${username}.home}/Applications/Home Manager Apps/${app.darwinApp}"
     ) pinnedApps;
-    dock.wvous-br-corner = 4; # Desktop
-    dock.wvous-tr-corner = 2; # Mission Control
-    dock.wvous-tl-corner = 13; # Lock Screen
-    dock.wvous-bl-corner = 5; # Start Screen Saver
+    dock.wvous-br-corner = 4;
+    dock.wvous-tr-corner = 2;
+    dock.wvous-tl-corner = 13;
+    dock.wvous-bl-corner = 5;
     dock.appswitcher-all-displays = false;
     dock.autohide-delay = 0.24;
     dock.autohide-time-modifier = 1.0;
@@ -45,15 +47,12 @@ in
     dock.showMissionControlGestureEnabled = false;
     dock.show-process-indicators = true;
     dock.showhidden = false;
-    # Recents would otherwise appear next to the pinned list above.
     dock.show-recents = false;
     dock.slow-motion-allowed = false;
     dock.static-only = false;
     dock.tilesize = 32;
     dock.largesize = 16;
 
-    # Read off the real machine. nix-darwin's docs list the wrong defaults
-    # for Clicking, TrackpadRightClick and swipescrolldirection.
     trackpad.Clicking = false;
     trackpad.TrackpadRightClick = true;
     trackpad.Dragging = false;
@@ -92,7 +91,6 @@ in
     NSGlobalDomain.AppleEnableMouseSwipeNavigateWithScrolls = true;
     NSGlobalDomain.AppleEnableSwipeNavigateWithScrolls = true;
     NSGlobalDomain.AppleKeyboardUIMode = 0;
-    # Held keys repeat instead of opening the accent picker.
     NSGlobalDomain.ApplePressAndHoldEnabled = false;
     NSGlobalDomain.AppleScrollerPagingBehavior = false;
     NSGlobalDomain.AppleSpacesSwitchOnActivate = true;
@@ -158,11 +156,9 @@ in
     finder._FXSortFoldersFirstOnDesktop = false;
     finder.NewWindowTarget = "Recents";
 
-    WindowManager.GloballyEnabled = false; # Stage Manager off
+    WindowManager.GloballyEnabled = false;
     WindowManager.EnableStandardClickToShowDesktop = true;
     WindowManager.AutoHide = false;
-    # yabai (modules/darwin/services/yabai.nix) owns tiling now; leaving
-    # native edge-drag tiling on fights it for window geometry.
     WindowManager.EnableTilingByEdgeDrag = false;
     WindowManager.EnableTopTilingByEdgeDrag = false;
     WindowManager.EnableTilingOptionAccelerator = false;
@@ -170,7 +166,7 @@ in
 
     hitoolbox.AppleFnUsageType = "Do Nothing";
 
-    spaces.spans-displays = true; # Requires logout to take effect.
+    spaces.spans-displays = true;
 
     iCal."first day of week" = "Monday";
     iCal.CalendarSidebarShown = true;
@@ -181,11 +177,11 @@ in
 
     controlcenter.NowPlaying = false;
 
-    ".GlobalPreferences"."com.apple.mouse.scaling" = 2.0; # 0-3 scale
+    ".GlobalPreferences"."com.apple.mouse.scaling" = 2.0;
 
-    ActivityMonitor.ShowCategory = 101; # All Processes, Hierarchically
+    ActivityMonitor.ShowCategory = 101;
     ActivityMonitor.SortColumn = "CPUUsage";
-    ActivityMonitor.SortDirection = 0; # descending
+    ActivityMonitor.SortDirection = 0;
     ActivityMonitor.OpenMainWindow = true;
 
     SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;

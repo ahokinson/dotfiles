@@ -1,6 +1,4 @@
-# Evaluation and lint only; nothing is built. Evaluating a darwin drvPath
-# from Linux is fine, only realising it needs a matching platform, so one
-# ubuntu runner covers the configurations that can evaluate off-host.
+# One Ubuntu runner can evaluate every host without building target packages.
 name: check
 
 on:
@@ -32,24 +30,15 @@ jobs:
       - name: nix flake check
         run: nix flake check --show-trace
 
-      # Host names come from the flake, so new configurations cannot
-      # escape CI, and the Asahi skip keys off a property they declare rather
-      # than their names. Those two only evaluate on the real hardware:
-      # hardware.asahi.enable pulls in firmware extracted from that machine's
-      # macOS install, and their hardware-configuration.nix is a placeholder
-      # with no fileSystems until nixos-generate-config runs there.
-      - name: Evaluate host configurations that can run off-host
+      - name: Evaluate every host without import from derivation
         run: |
           set -euo pipefail
           for kind in nixosConfigurations darwinConfigurations; do
-            for name in $(nix eval --json ".#$kind" --apply builtins.attrNames | jq -r '.[]'); do
-              if [ "$(nix eval --json ".#$kind.$name" \
-                    --apply 'c: c.config.hardware.asahi.enable or false')" = "true" ]; then
-                echo "::notice::skipping $kind.$name (Asahi: needs on-machine firmware and a real hardware-configuration.nix)"
-                continue
-              fi
+            names=$(nix eval --json ".#$kind" --apply builtins.attrNames | jq -er '.[]')
+            for name in $names; do
               echo "::group::$kind.$name"
-              nix eval --raw ".#$kind.$name.config.system.build.toplevel.drvPath"
+              nix eval --option allow-import-from-derivation false --no-eval-cache \
+                --raw ".#$kind.$name.config.system.build.toplevel.drvPath"
               echo
               echo "::endgroup::"
             done

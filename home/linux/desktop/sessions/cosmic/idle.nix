@@ -1,7 +1,8 @@
+/**
+  Disable automatic screen blanking and suspend on AC and battery so LifeSaver
+  stays visible.
+*/
 _: {
-  # LifeSaver is the deliberate fullscreen idle display. Disable COSMIC's
-  # automatic screen-off and suspend actions on both AC and battery so it is
-  # never hidden behind a blank or sleeping session.
   wayland.desktopManager.cosmic.idle = {
     screen_off_time = {
       __type = "optional";

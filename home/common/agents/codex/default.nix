@@ -1,7 +1,7 @@
-# Codex appends per-workspace trust_level entries to config.toml at runtime,
-# so symlinking the file read-only would break trust persistence. This patches
-# in the top-level model/effort keys and the [tui] theme key instead and
-# leaves the rest alone.
+/**
+  Manage the Codex model, reasoning effort and TUI theme at activation while
+  preserving workspace trust decisions in the writable TOML file.
+*/
 {
   pkgs,
   lib,
@@ -10,8 +10,6 @@
 }:
 let
   inherit (hostFacts) forWork;
-  # Identical today; diverge model/effort here (e.g. a work-provisioned
-  # account) the same way home/common/development/source-control/git/config.nix diverges git identity.
   modelSettings = {
     personal = {
       model = "gpt-5.6-terra";

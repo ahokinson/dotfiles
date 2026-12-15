@@ -1,6 +1,8 @@
+/**
+  Enable the application firewall in stealth mode, allow signed applications
+  and disable Remote Login.
+*/
 _: {
-  # blockAllIncoming stays false: true also blocks AirDrop and sharing.
-  # Stealth mode still drops unsolicited probes.
   networking.applicationFirewall = {
     enable = true;
     blockAllIncoming = false;

@@ -1,3 +1,6 @@
+/**
+  Include the Twitch CLI only on personal machines.
+*/
 {
   pkgs,
   lib,

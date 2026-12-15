@@ -1,25 +1,12 @@
-# Signal has no theme support, so reskinning it means patching the stylesheet
-# inside its packaged app.asar. The override CSS is generated from
-# palette.nix.
-#
-# Written against Signal Desktop 8.24.0's stylesheets. Its chrome reads color
-# from the `--axo-color-*` custom properties defined once in :root
-# (stylesheets/tailwind.css), so overriding those re-themes everything.
-#
-# Two token families invert. `*-oncolor` (and the
-# `fill-onmessage-outgoing-*` fills) is white upstream because it sits on a
-# saturated brand blue; every accent here is a light pastel, so it goes dark.
-# `*-inverted` and the dim materials are the mirror case, and stay light so
-# the now-dark oncolor labels stay readable. The `fill-*` neutrals are hover
-# and selection lifts, not accents, and stay translucent so they read the
-# same over the base, a card or a dialog material.
-#
-# Unlayered CSS on purpose: Signal defines these inside
-# `@layer theme{ :root,:host{...} }`, and an unlayered rule beats a layered
-# one regardless of specificity. `!important` is still needed, because
-# tailwind.css redefines the same tokens unlayered under
-# `@media (prefers-contrast: more)` and the legacy block below fights real
-# `.dark-theme` rules.
+/**
+  Apply the shared Mocha palette to Signal Desktop. Recheck packaged selectors
+  on upgrades and retire the patch if Signal supports equivalent custom
+  themes.
+
+  The stylesheet lives inside `app.asar`. Pastel accents need dark
+  foregrounds, while inverted surfaces need light labels. Check both the
+  `--axo-color-*` tokens and legacy selectors when refreshing the patch.
+*/
 {
   inputs,
   final,
@@ -27,7 +14,7 @@
   lib,
 }:
 let
-  palette = import (inputs.self + "/home/common/theme/palette.nix");
+  palette = import (inputs.self + "/shared/theme/palette.nix");
 
   alpha = color: pct: "color-mix(in srgb, ${color} ${toString pct}%, transparent)";
 
@@ -187,7 +174,6 @@ let
     }
   '';
 
-  # A renamed class would make the legacy block above stop applying silently.
   legacySelectors = [
     "module-message__reactions__reaction"
     "module-message__reactions__reaction__count--is-me"
@@ -206,21 +192,12 @@ let
     done
   '';
 
-  # electron-builder's standard layout on both platforms.
   relAsarPath =
     if final.stdenv.hostPlatform.isDarwin then
       "Applications/Signal.app/Contents/Resources/app.asar"
     else
       "share/signal-desktop/app.asar";
 
-  # Linux only. Signal exposes no frame override in bundles/main.js, so
-  # dropping the native decoration means patching the option object frame is
-  # built from. darwin keeps its own titleBarStyle = "hidden".
-  #
-  # No titlebar or window controls; COSMIC keybinds replace them
-  # (home/linux/desktop/sessions/cosmic/shortcuts.nix).
-  #
-  # The count is asserted so the build fails if upstream moves this literal.
   linuxFramePatch = lib.optionalString (!final.stdenv.hostPlatform.isDarwin) ''
     sites=$(grep -cE 'minWidth:300,minHeight:200,autoHideMenuBar:!1,titleBarStyle:[A-Za-z_$][A-Za-z0-9_$]*,backgroundColor:d,' "$workDir/bundles/main.js")
     if [ "$sites" != 1 ]; then
@@ -232,14 +209,6 @@ let
       "$workDir/bundles/main.js"
   '';
 
-  # Darwin only: Info.plist records a SHA-256 of the asar header
-  # (ElectronAsarIntegrity), so rewriting the archive leaves that hash
-  # describing something that no longer exists. Linux has no such field.
-  # Inert on electron_43, whose enable_embedded_asar_integrity_validation
-  # fuse is off, but a flipped fuse would break the app with no useful error.
-  #
-  # plistlib, not sed: Info.plist may be binary. The KeyError if upstream
-  # drops the key is deliberate.
   refreshAsarIntegrity =
     let
       script = final.writeText "signal-refresh-asar-integrity.py" ''
@@ -271,10 +240,6 @@ let
     '';
 in
 {
-  # A copy-and-patch over the built prev.signal-desktop, not overrideAttrs:
-  # that would change the derivation producing app.asar, so nothing
-  # substitutes and Signal's whole pnpm/electron-builder build reruns for one
-  # post-hoc file edit.
   signal-desktop =
     final.runCommand "signal-desktop-${prev.signal-desktop.version}"
       {

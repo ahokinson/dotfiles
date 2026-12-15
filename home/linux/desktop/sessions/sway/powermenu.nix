@@ -1,6 +1,6 @@
-# COSMIC's Power applet opens a lock/logout/restart/shutdown menu; wlogout
-# is the wlroots-ecosystem equivalent, opened from waybar.nix's power icon.
-# No suspend entry - matches idle.nix's never-suspend policy.
+/**
+  Configure the wlogout session and power menu opened from Waybar.
+*/
 { pkgs, ... }:
 {
   programs.wlogout = {
@@ -32,13 +32,6 @@
       }
     ];
 
-    # Vendored from wlogout 1.2.2's packaged default style.css - setting
-    # `style` replaces it wholesale rather than layering on top, so this
-    # stays a full copy, not a partial override. Only change from upstream:
-    # window/button background alpha (0.867, matching fuzzel's own shipped
-    # alpha) and icon paths rewritten through ${pkgs.wlogout} the same way
-    # nixpkgs' own postPatch rewrites /usr/share/wlogout -> $out/share/wlogout.
-    # Re-diff against upstream on a wlogout version bump.
     style = ''
       * {
       	background-image: none;

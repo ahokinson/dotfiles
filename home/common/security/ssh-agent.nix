@@ -1,4 +1,7 @@
-# One agent so SSH_AUTH_SOCK is always set. Keys are added by hand.
+/**
+  Start the user's SSH agent and expose `SSH_AUTH_SOCK`. Add keys manually
+  after login.
+*/
 _: {
   services.ssh-agent.enable = true;
 }

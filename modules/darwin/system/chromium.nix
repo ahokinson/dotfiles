@@ -1,7 +1,7 @@
-# The managed-policy half of Chromium (mirrors modules/nixos/programs/chromium.nix's
-# JSON). /Library/Managed Preferences is root-owned, so this stays a system
-# activation script even though the app itself (home/darwin/apps/browsers/chromium.nix) is
-# a plain home-manager package now.
+/**
+  Write the shared Chromium policy to the primary user's managed preferences
+  during activation. Home Manager installs the browser separately.
+*/
 {
   pkgs,
   selfPath,
@@ -9,7 +9,7 @@
   ...
 }:
 let
-  policy = import (selfPath "home/common/apps/browsers/chromium/policy.nix");
+  policy = import (selfPath "shared/browsers/chromium-policy.nix");
   policyPlist = (pkgs.formats.plist { }).generate "org.chromium.Chromium.plist" policy;
   managedPrefsDir = "/Library/Managed Preferences/${username}";
 in

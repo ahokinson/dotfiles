@@ -1,25 +1,18 @@
-# claude-code, codex and opencode come straight from nixpkgs, so they are not
-# listed here. Each of the seven own tools packages itself; cerberus also vends
-# tirith and cupcake, the two binaries it wraps onto its PATH, so there is
-# one pinned copy of each rather than two that can drift. busy-nas and mitos
-# are the odd ones out: neither has an overlays.default of its own.
-# busy-nas is reached directly by
-# home/common/infrastructure/services/busy-nas/default.nix via
-# inputs.busy-nas.packages.<system>.default; mitos is mapped below, so
-# pkgs.mitos works everywhere the overlay lands.
-#
-# Everything below own tools is grouped by what kind of override it
-# is, not which package it touches: cosmic (pop-os desktop-shell behavior
-# patches), fixes (workarounds for a broken nixpkgs derivation), packages
-# (a whole package nixpkgs doesn't have), theme (a reskin of an otherwise
-# unthemed app).
+/**
+  Compose first-party tools, desktop patches, package fixes, new packages and
+  themes into `overlays.default`. Later groups win on duplicate names.
+
+  Cerberus also supplies Tirith and Cupcake. Mitos has no upstream overlay, so
+  this overlay selects its package by host platform. Busy NAS is consumed
+  directly by Home Manager.
+*/
 inputs: final: prev:
 let
   system = final.stdenv.hostPlatform.system;
 
   ownToolInputs = [
     inputs.bloom
-    inputs.cerberus # cerberus + tirith + cupcake
+    inputs.cerberus
     inputs.clipleaks
     inputs.lifesaver
     inputs.pharos

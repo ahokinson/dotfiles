@@ -1,3 +1,7 @@
+/**
+  Package the upstream Apple Silicon Hex application. Keep the version and
+  archive hash aligned with the Hex release selected by the flake.
+*/
 { final, lib }:
 let
   version = "3.4.0";

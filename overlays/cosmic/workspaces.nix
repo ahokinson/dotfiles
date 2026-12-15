@@ -1,11 +1,10 @@
-# cosmic-workspaces-epoch's per-window icon lookup (src/desktop_info.rs)
-# never calls .with_theme(...) on its cosmic-freedesktop-icons lookup, which
-# defaults to "hicolor" when unset - so the Workspaces overview always shows
-# the stock/hicolor icon regardless of the configured icon theme
-# (home/linux/desktop/icons), unlike cosmic-panel's CosmicAppList applet,
-# which does resolve through it. The file's own top comment says this
-# function was "Coppied from cosmic-app-list"; this restores what that copy
-# left out.
+/**
+  Make the Workspaces overview honor the selected icon theme. Remove this
+  patch when upstream passes the active theme to its icon lookup.
+
+  Without an explicit theme, the workspace lookup falls back to hicolor even
+  when the panel already displays the custom icons.
+*/
 { prev }:
 {
   cosmic-workspaces-epoch = prev.cosmic-workspaces-epoch.overrideAttrs (old: {

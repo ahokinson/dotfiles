@@ -1,10 +1,10 @@
-# Picks the wallpaper by whether this host is Apple Silicon running Asahi
-# (hostFacts.isApple, threaded via extraSpecialArgs same as selfPath).
-#
-# No hyprpaper-style daemon/workaround needed: Sway's own `output <name> bg`
-# directive spawns swaybg itself as part of normal startup. swaybg is added
-# explicitly to home.packages since home-manager's sway module doesn't pull
-# it onto the wrapped binary's PATH on its own.
+/**
+  Choose the Asahi or generic Linux wallpaper and launch it with the Sway
+  session.
+
+  The compositor spawns `swaybg` for the configured output. Install it
+  explicitly so it is available in the session.
+*/
 {
   pkgs,
   selfPath,

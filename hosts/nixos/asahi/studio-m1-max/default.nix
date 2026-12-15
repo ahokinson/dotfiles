@@ -1,6 +1,11 @@
-# Mac Studio, M1 Max, on bare metal via nixos-apple-silicon. The rest is in
-# hosts/nixos/asahi/common.nix.
-# Apply with: sudo nixos-rebuild switch --flake ~/.dotfiles#studio-m1-max --impure
+/**
+  Run Asahi Linux on the M1 Max Mac Studio with the NAS mount and local model
+  services. Rebuild on the machine to discover its firmware.
+
+  # Deployment
+
+  `sudo nixos-rebuild switch --flake ~/.dotfiles#studio-m1-max --impure`
+*/
 { selfPath, ... }:
 {
   networking.hostName = "studio-m1-max";

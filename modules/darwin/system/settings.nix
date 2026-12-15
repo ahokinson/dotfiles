@@ -1,10 +1,15 @@
+/**
+  Set the primary user for macOS defaults, the Nix build group ID, weekly
+  garbage collection and the nix-darwin compatibility version.
+
+  The build group ID must match the existing Determinate Nix installation. A
+  mismatch stops activation.
+*/
 { username, selfPath, ... }: {
   imports = [ (selfPath "modules/shared/nix/settings.nix") ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
-  # Required since the multi-user migration: this is the user that
-  # user-scoped system.defaults (dock, finder, NSGlobalDomain) apply to.
   system.primaryUser = username;
 
   nix.gc = {
@@ -19,8 +24,6 @@
     options = "--delete-older-than 14d";
   };
 
-  # Determinate Nix uses 350, not nix-darwin's historical 30000. A mismatch
-  # aborts activation.
   ids.gids.nixbld = 350;
 
   system.stateVersion = 4;

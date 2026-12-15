@@ -1,9 +1,7 @@
-# Second session alongside COSMIC (home/linux/desktop/sessions/cosmic), replacing Hyprland in
-# that slot. config = null + extraConfig throughout this directory rather
-# than home-manager's typed wayland.windowManager.sway.config: Sway's native
-# text format is already declarative and stable, and this keeps every file
-# free to append its own lines (types.lines concatenates) without fighting
-# partial typed coverage of newer directives like bindgesture.
+/**
+  Configure Sway workspaces, key bindings, input and display scaling. The
+  built-in panel uses the host's `local.display.scale`.
+*/
 {
   lib,
   pkgs,
@@ -12,16 +10,12 @@
   ...
 }:
 let
-  terminal = "ghostty"; # modules/nixos/desktop/cosmic.nix excludes cosmic-term for the same terminal
+  terminal = "ghostty";
   menu = "fuzzel";
-  browser = "zen-beta"; # home/common/apps/browsers/zen's package/binary name
+  browser = "zen-beta";
 
-  palette = import (selfPath "home/common/theme/palette.nix");
+  palette = import (selfPath "shared/theme/palette.nix");
 
-  # This host's built-in panel scale - used below only for the output scale.
-  # Each file in this directory computes this itself rather than importing
-  # one shared value, so any single file can be read on its own without an
-  # import chain.
   inherit (hostFacts) displayScale;
 
   workspaceBinds = lib.concatMapStringsSep "\n" (i: ''
@@ -30,10 +24,6 @@ let
   '') (lib.range 1 9);
 in
 {
-  # brightnessctl backs osd.nix's swayosd-client brightness calls. wpctl
-  # (volume) and playerctl (media binds) need no addition here - wpctl ships
-  # with modules/nixos/core/audio.nix's pipewire/wireplumber, playerctl is
-  # already on $PATH system-wide.
   home.packages = [
     pkgs.brightnessctl
   ];
@@ -41,7 +31,7 @@ in
   wayland.windowManager.sway = {
     enable = true;
     xwayland = true;
-    wrapperFeatures.gtk = true; # lets pavucontrol pick up cursor/theme via gsettings
+    wrapperFeatures.gtk = true;
 
     config = null;
 

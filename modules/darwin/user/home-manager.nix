@@ -1,13 +1,13 @@
+/**
+  Integrate the common and macOS user profiles with Zen and mac-app-util so
+  Nix applications appear in Finder and the Dock.
+*/
 {
   inputs,
   selfPath,
-  config,
   username,
   ...
 }:
-let
-  hostFacts = import (selfPath "home/common/lib/host.nix") { osConfig = config; };
-in
 {
   imports = [
     inputs.home-manager.darwinModules.home-manager
@@ -22,13 +22,5 @@ in
       (selfPath "home/common")
       (selfPath "home/darwin")
     ];
-    extraSpecialArgs = {
-      inherit
-        inputs
-        selfPath
-        username
-        hostFacts
-        ;
-    };
   };
 }

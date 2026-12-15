@@ -1,5 +1,7 @@
-# External-display brightness and volume over DDC. Prebuilt only; nixpkgs
-# cannot build it from source.
+/**
+  Install MonitorControl for external display controls and register it as a
+  login item during activation.
+*/
 {
   pkgs,
   lib,

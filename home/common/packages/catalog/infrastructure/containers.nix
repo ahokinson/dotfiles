@@ -1,8 +1,10 @@
+/**
+  Install the Podman client and Dive on both platforms. Platform modules
+  manage the runtime separately.
+*/
 { pkgs, ... }:
 with pkgs;
 [
   dive
-  # The macOS VM is configured in home/darwin/development/podman.nix; NixOS
-  # runs it natively and rootless.
   podman
 ]

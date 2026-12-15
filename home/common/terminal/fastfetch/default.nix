@@ -1,3 +1,6 @@
+/**
+  Install Fastfetch and generate its JSONC system summary layout and colors.
+*/
 { pkgs, ... }: {
   home.packages = [ pkgs.fastfetch ];
   xdg.configFile."fastfetch/config.jsonc".text = builtins.toJSON {

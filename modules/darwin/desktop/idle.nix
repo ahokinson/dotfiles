@@ -1,5 +1,7 @@
-# No declarative pmset module in nix-darwin, hence the activation script -
-# same gap laptop-wake.nix works around.
+/**
+  Apply `pmset` settings at activation to keep the display, disks and system
+  awake on AC and battery power.
+*/
 _: {
   system.activationScripts.postActivation.text = ''
     # LifeSaver is the deliberate fullscreen idle display. No automatic

@@ -1,3 +1,7 @@
+/**
+  Provide interactive shell tools for search, text processing, benchmarking
+  and process inspection.
+*/
 { pkgs, ... }:
 with pkgs;
 [

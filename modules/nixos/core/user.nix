@@ -1,3 +1,7 @@
+/**
+  Create the primary Zsh account with network administration and wheel
+  membership. The system assigns its numeric UID.
+*/
 {
   pkgs,
   username,

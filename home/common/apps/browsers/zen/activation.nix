@@ -1,9 +1,16 @@
+/**
+  Return platform-specific Zen profile roots and two scripts.
+  `selfHealInstalls` rewrites stale default mappings in a profile root;
+  `findDefaultProfile` reads a `profiles.ini` file and prints the selected
+  relative path.
+
+  Linux checks legacy `~/.zen` before the XDG directory. An install's default
+  takes precedence over the legacy profile flag. When multiple installs
+  disagree, repair uses the oldest profile creation time rather than file
+  size.
+*/
 { pkgs, config }:
 let
-  # Which root a machine has depends on when Zen first ran there: it creates
-  # new profiles under XDG but keeps using a legacy ~/.zen that predates that.
-  # Probed in this order at activation time, so both stay supported.
-  # Not programs.zen-browser.configPath, whose Darwin value is capital-Z Zen.
   configDirs =
     if pkgs.stdenv.hostPlatform.isDarwin then
       [ "${config.home.homeDirectory}/Library/Application Support/zen" ]
@@ -13,9 +20,6 @@ let
         "${config.xdg.configHome}/zen"
       ];
 
-  # Zen sometimes spawns an empty profile and orphans the real one, leaving
-  # multiple Default= entries. Repoints them all at the oldest times.json
-  # "created". Not file size: Zen pre-allocates places.sqlite.
   selfHealInstalls = pkgs.writeShellScript "zen-self-heal-installs" ''
     configDir="$1"
     installsIni="$configDir/installs.ini"
@@ -53,8 +57,6 @@ let
     fi
   '';
 
-  # [InstallXXX] Default= wins over the legacy [ProfileN] Default=1, which
-  # can point at a stale profile when there is more than one.
   findDefaultProfile = pkgs.writeShellScript "zen-find-default-profile" ''
     ${pkgs.gawk}/bin/awk '
       BEGIN { defaultpath=""; installpath=""; insec="" }

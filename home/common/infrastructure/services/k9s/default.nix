@@ -1,3 +1,7 @@
+/**
+  Install K9s with a Mocha skin and Kubernetes actions for debugging, logs,
+  port forwarding and YAML inspection.
+*/
 {
   pkgs,
   lib,
@@ -62,7 +66,6 @@
 
   xdg.configFile."k9s/plugins.yaml".text = lib.generators.toYAML { } {
     plugins = {
-      # Debug pod with ephemeral container
       debug = {
         shortCut = "Shift-D";
         description = "Add debug container";
@@ -80,7 +83,6 @@
         ];
       };
 
-      # Open shell in a pod with sh (for minimal images)
       shell-sh = {
         shortCut = "Shift-S";
         description = "Shell (sh)";
@@ -93,7 +95,6 @@
         ];
       };
 
-      # Logs with stern (if installed)
       stern = {
         shortCut = "Ctrl-L";
         description = "Logs with stern";
@@ -106,7 +107,6 @@
         ];
       };
 
-      # Port-forward shortcut
       port-forward = {
         shortCut = "Shift-F";
         description = "Port Forward";
@@ -119,7 +119,6 @@
         ];
       };
 
-      # Get YAML
       get-yaml = {
         shortCut = "y";
         description = "Get YAML";

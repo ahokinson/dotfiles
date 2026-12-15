@@ -1,3 +1,11 @@
+/**
+  Install Claude Code with the local plugin marketplace, shared instructions
+  and skills. Activation seeds the writable settings file only when absent, so
+  later edits survive rebuilds.
+
+  Exclude `known_marketplaces.json` from managed links. Claude rewrites its
+  machine-specific absolute paths at runtime.
+*/
 {
   selfPath,
   pkgs,
@@ -10,8 +18,6 @@ let
   skills = import (selfPath "home/common/agents/shared/skill.nix") { inherit selfPath lib; };
 
   inherit (hostFacts) forWork;
-  # Identical today; hand-edit settingsWorkContent to diverge (permission
-  # mode, sandbox allowlist, etc.) the same way settingsContent is hand-edited.
   settingsContent = {
     permissions.defaultMode = "bypassPermissions";
     model = "sonnet[1m]";
@@ -155,13 +161,6 @@ let
     builtins.toJSON (if forWork then settingsWorkContent else settingsContent)
   );
 
-  # Claude Code rewrites ~/.claude/settings.json at runtime (usage/session
-  # state folded into the same file), so it has to stay a real, mutable file
-  # rather than a store symlink. This seeds it from the nix-declared defaults
-  # above once, on first activation, and never touches it again afterward --
-  # same constraint codex/default.nix solves by patching config.toml in
-  # place, just seed-once here since Claude Code owns the whole file rather
-  # than a few keys within it.
   claudeSettingsSeed = pkgs.writeShellScript "claude-settings-seed" ''
     settingsFile="$HOME/.claude/settings.json"
     [[ -e "$settingsFile" ]] || install -Dm644 ${settingsJsonFile} "$settingsFile"
@@ -172,9 +171,6 @@ in
 
   home.file = {
     ".claude" = {
-      # known_marketplaces.json has absolute paths baked in and is rewritten
-      # per machine, so deploying it collides with the real copy and aborts
-      # activation.
       source = lib.cleanSourceWith {
         src = selfPath "home/common/agents/claude/_files";
         filter =

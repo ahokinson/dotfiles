@@ -1,18 +1,11 @@
-# Hotkeys for modules/darwin/services/yabai.nix's manual/float-first tiling.
-# Appends to the shared skhdrc that home/darwin/apps/desktop/lifesaver.nix
-# owns (xdg.configFile.*.text is `types.lines` and merges across modules) —
-# only one skhd process should ever run, so this doesn't declare its own.
-#
-# skhd's launchd agent (lifesaver.nix) doesn't set PATH, so every command
-# below is fully-qualified rather than relying on it, matching how that
-# module already invokes lifesaver itself.
-#
-# No alt on the split keyboard this runs from, so everything lives under
-# ctrl+cmd (+shift for the second tier) instead of the usual alt scheme.
-# ctrl+cmd-f and ctrl+cmd-space are avoided: macOS reserves those globally
-# for Enter Full Screen and the emoji picker. Native tiling's own default
-# (fn+ctrl+arrows) doesn't overlap this either.
-# window --space is deliberately left unbound (see yabai.nix's own header).
+/**
+  Add yabai window-management shortcuts to the skhd configuration shared with
+  LifeSaver.
+
+  Use absolute executable paths because the launch agent provides no shell
+  environment. Switching to BSP affects new windows only, so the shortcut also
+  brings existing floating windows into the layout.
+*/
 { pkgs, ... }:
 let
   yb = "${pkgs.yabai}/bin/yabai";

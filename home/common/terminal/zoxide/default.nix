@@ -1,5 +1,7 @@
-# --cmd cd shadows the builtin: real paths behave normally, anything else
-# falls back to frecency matching.
+/**
+  Integrate zoxide with Zsh's `cd`: prefer literal paths and fall back to
+  frequently visited directories.
+*/
 _: {
   programs.zoxide = {
     enable = true;

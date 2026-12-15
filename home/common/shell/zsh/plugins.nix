@@ -1,5 +1,10 @@
-# oh-my-zsh's `is_plugin` check requires `<name>.plugin.zsh` at the repo
-# root, and the nixpkgs repackagings strip it. Hence the upstream sources.
+/**
+  Configure Oh My Zsh and expose packaged plugins in the directory layout its
+  loader expects.
+
+  The loader looks for a plugin script at the repository root. Use upstream
+  sources where the repackaged plugin omits that entrypoint.
+*/
 { pkgs, ... }:
 let
   zsh-syntax-highlighting-src = pkgs.fetchFromGitHub {
@@ -25,12 +30,9 @@ in
       "zsh-syntax-highlighting"
       "zsh-completions"
     ];
-    # The symlink farm populated below.
     custom = "$HOME/.config/zsh/omz-custom";
   };
 
-  # OMZ's theme loader wants a single custom/themes/<name>.zsh-theme file;
-  # its plugin loader wants a directory holding <name>.plugin.zsh.
   xdg.configFile."zsh/omz-custom/themes/powerlevel10k.zsh-theme".source =
     "${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
   xdg.configFile."zsh/omz-custom/plugins/zsh-autosuggestions".source =

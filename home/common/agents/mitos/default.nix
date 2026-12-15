@@ -1,6 +1,7 @@
-# A module here, not a catalog entry, because mitos exists to drive the
-# harnesses around it (claude, codex, opencode) - it belongs with them.
-# No configuration of its own: upstream ships no required setup.
+/**
+  Install Mitos for handing sessions between coding agents. It requires no
+  per-user configuration.
+*/
 { pkgs, ... }:
 {
   home.packages = [ pkgs.mitos ];

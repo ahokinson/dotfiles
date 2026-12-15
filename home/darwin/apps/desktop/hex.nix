@@ -1,3 +1,7 @@
+/**
+  Install Hex and register its application bundle as a login item during
+  activation.
+*/
 {
   pkgs,
   lib,

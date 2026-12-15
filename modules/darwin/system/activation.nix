@@ -1,6 +1,9 @@
+/**
+  Attempt to disable Touch ID, Screen Sharing and Remote Management at
+  activation. Managed settings may prevent these changes without aborting the
+  switch.
+*/
 _: {
-  # No declarative option for any of these. `|| true` throughout: a work
-  # machine's MDM profile may re-lock them, which must not fail activation.
   system.activationScripts.extraActivation.text = ''
     # Touch ID off for unlock and sudo: no compelled-unlock protection.
     /usr/bin/bioutil -w -s -f 0 -u 0 || true

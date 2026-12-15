@@ -1,9 +1,13 @@
-# Powerlevel10k's instant prompt must come first in .zshrc, hence mkBefore,
-# which home-manager promotes above the fpath loop and the oh-my-zsh block.
-# The per-platform overlays use mkAfter and land below it.
+/**
+  Initialize the instant prompt and interactive Zsh environment, including fzf
+  colors from the shared palette.
+
+  Powerlevel10k's instant prompt must precede completion and Oh My Zsh setup.
+  Home Manager's `mkBefore` places it above both.
+*/
 { lib, selfPath, ... }:
 let
-  palette = import (selfPath "home/common/theme/palette.nix");
+  palette = import (selfPath "shared/theme/palette.nix");
 in
 {
   programs.zsh.initContent = lib.mkMerge [

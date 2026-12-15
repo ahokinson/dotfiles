@@ -5,15 +5,25 @@ Unified Nix flake for NixOS (incl. Asahi/Apple Silicon) and macOS.
 ## Layout
 
 The tree is organized by scope first and concern second. `hosts/` groups
-machines by platform and hardware family; `modules/` groups operating-system
-modules by responsibility; and `home/` groups home-manager configuration by
-platform, then application or capability. Each scope keeps a `default.nix`
-entrypoint, while leaf folders own a single feature and its supporting files.
+machines by platform and hardware family. Each host selects a role from
+`profiles/`, directly or through its hardware family's `common.nix`. Both
+NixOS roles import `base.nix`; only workstations include a desktop and
+Home Manager. `modules/` contains the individual operating-system features.
+
+Home Manager entrypoints compose categories, which import their own features.
+Use relative paths for local imports and `selfPath` for cross-tree references.
+Data used by multiple layers lives in `shared/`; reusable helpers live in `lib/`.
 
 ```
 hosts/
   darwin/<machine>/
   nixos/{asahi,raspberry-pi,x86_64}/<machine>/
+profiles/
+  darwin/workstation.nix
+  nixos/{base,workstation,appliance}.nix
+shared/{ai,browsers,theme}/
+lib/
+overlays/{cosmic,fixes,packages,theme}/
 modules/
   shared/nix/
   darwin/{desktop,services,system,user}/
@@ -23,7 +33,7 @@ home/
     {agents,apps,development,infrastructure,security,shell,terminal,theme}/
     packages/catalog/{development,infrastructure,media,personal,platform,security,system}/
   darwin/{apps,desktop,development,theme}/
-  linux/{apps,desktop,packages}/
+  linux/{apps,desktop}/
 ```
 
 The shared package catalogue follows one small contract: every category and
@@ -37,14 +47,15 @@ options.
 Each config is named after its hostname, so the rebuild tools pick the right
 one on their own. `nh` sets `NH_FLAKE` to this repo, so it needs no `--flake`:
 
-    nh os switch          # NixOS, incl. Asahi
+    nh os switch          # Framework
+    nh os switch -- --impure  # Asahi: discover local vendor firmware
     nh darwin switch      # macOS
 
 It wraps the native tools with a `nix-output-monitor` build tree and an `nvd`
 diff between generations. Those tools still work directly, and are what you
 need on a machine where home-manager hasn't activated yet:
 
-    sudo nixos-rebuild switch --flake ~/.dotfiles     # NixOS, incl. Asahi
+    sudo nixos-rebuild switch --flake ~/.dotfiles     # NixOS; add --impure on Asahi
     sudo darwin-rebuild switch --flake ~/.dotfiles    # macOS
 
 Append `#<hostname>` to build a different machine's config than the one you're
@@ -55,7 +66,7 @@ sitting at.
 Six machines, eight configs: the two Apple Silicon Macs dual-boot macOS and
 Asahi NixOS. The two Raspberry Pis are single-purpose appliances with no
 desktop session and no home-manager profile at all - see
-`hosts/nixos/raspberry-pi/common.nix`.
+`profiles/nixos/appliance.nix` and `hosts/nixos/raspberry-pi/common.nix`.
 
 | Machine        | macOS                 | Linux                   |
 | -------------- | --------------------- | ----------------------- |
@@ -126,7 +137,7 @@ past-me how that went - twice).
    ```
 
    Remember that password - `security.sudo.wheelNeedsPassword = false` (set
-   in `hosts/nixos/raspberry-pi/common.nix`, precisely because these boxes have no
+   in `profiles/nixos/appliance.nix`, precisely because these boxes have no
    console to type a password at) only takes effect once the real config
    has already been deployed once, so the first deploy needs a real one.
 4. Copy this repo onto the Pi and build+activate *locally there*, not via
@@ -165,11 +176,34 @@ installer is booted from.
 
 ## Development
 
+### Documenting Nix files
+
+Use only Nixdoc-style `/** ... */` Markdown blocks, directly above the
+expression or binding they document. Include prerequisites, activation
+effects and important design decisions in the same block. Omit standalone
+and trailing comments. Import-only entrypoints need no header.
+
+- **Helpers:** follow [Nixpkgs documentation conventions](https://nixos.org/manual/nixpkgs/stable/#chap-conventions).
+  Use `# Inputs`, `# Type` and `# Examples` for reusable functions. Signatures
+  are explanatory; Nix does not type-check them. See `lib/host-facts.nix`.
+- **Modules:** describe the feature in the header. Document each public
+  option with `lib.mkOption` using `type`, `description`, and a `default`
+  and `example` where applicable. See `profiles/darwin/workstation.nix`.
+- **Profiles and hosts:** record role requirements and deployment exceptions.
+  For shared data, describe keys, units and consumers. For overlay fixes,
+  describe the upstream problem and when to remove the workaround.
+
+File headers are a repository convention. Native option descriptions are
+also available through the evaluated module's `options` tree.
+
+### Checks
+
     nix fmt          # nixfmt, deadnix and statix over every .nix file
     nix flake check  # formatting and secret scan
     direnv allow     # once per checkout; installs the pre-commit hooks
 
-CI runs the same `nix flake check` plus an evaluation of every host that can
-evaluate off-host on every push and pull request. The two Asahi configurations
-need on-machine firmware and generated hardware configurations, so CI skips
-their host evaluations.
+On pushes to `develop` and pull requests, CI also evaluates every host's
+`config.system.build.toplevel.drvPath` with import from derivation disabled.
+This checks all platforms without building their systems. Package outputs
+such as icon themes must be processed at build time. Asahi firmware is
+discovered only during an impure rebuild on the target machine.

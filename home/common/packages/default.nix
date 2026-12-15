@@ -1,3 +1,7 @@
+/**
+  Build the user's package list from the shared catalog and enable fontconfig
+  on Linux. macOS installs the shared fonts system-wide.
+*/
 {
   pkgs,
   lib,
@@ -6,9 +10,7 @@
   ...
 }:
 let
-  sharedFonts = import (selfPath "home/common/theme/fonts.nix") { inherit pkgs; };
-  # macOS installs the fonts system-wide (modules/darwin/system) and ignores
-  # fontconfig, so the home-level install is Linux-only.
+  sharedFonts = import (selfPath "shared/theme/fonts.nix") { inherit pkgs; };
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   inherit (hostFacts) forWork;
   catalog = import ./catalog {
