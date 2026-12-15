@@ -2,6 +2,7 @@
 { selfPath, ... }: {
   imports = [
     (selfPath "home/linux/apps/desktop/brlcad.nix")
+    (selfPath "home/linux/apps/desktop/hex.nix")
     (selfPath "home/linux/apps/desktop/obs.nix")
     (selfPath "home/linux/apps/desktop/orca-slicer.nix")
     (selfPath "home/linux/apps/desktop/zathura.nix")

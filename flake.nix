@@ -45,6 +45,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hex = {
+      url = "github:anomalyco/hex/v3.4.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     # A small fullscreen visualizer packaged by its own flake. It follows this
     # repo's nixpkgs so desktop integration and app dependencies stay aligned.
     lifesaver = {

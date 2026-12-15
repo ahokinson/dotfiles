@@ -21,6 +21,7 @@ in
       (selfPath "home/linux/desktop/sessions/cosmic")
       (selfPath "home/linux/desktop/sessions/sway")
       inputs.cosmic-manager.homeManagerModules.cosmic-manager
+      inputs.hex.homeManagerModules.default
       inputs.zen-browser.homeModules.beta
     ];
     # cosmic-greeter (modules/nixos/desktop/cosmic.nix) draws both the login

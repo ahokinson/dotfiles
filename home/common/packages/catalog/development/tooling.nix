@@ -20,6 +20,7 @@ with pkgs;
       booktabs
       enumitem
       microtype
+      needspace
       pdfcol
       tcolorbox
       tikzfill

@@ -8,6 +8,7 @@
   imports = [
     (selfPath "home/darwin/apps/browsers/chromium.nix")
     (selfPath "home/darwin/apps/browsers/zen.nix")
+    (selfPath "home/darwin/apps/desktop/hex.nix")
     (selfPath "home/darwin/apps/desktop/lifesaver.nix")
     (selfPath "home/darwin/apps/desktop/monitorcontrol.nix")
     (selfPath "home/darwin/apps/desktop/yabai.nix")
