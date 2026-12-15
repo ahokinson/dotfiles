@@ -20,7 +20,7 @@
     (selfPath "hosts/nixos/raspberry-pi/common.nix")
   ];
 
-  # No disko for the SD card itself - see raspberrypi-common.nix's
+  # No disko for the SD card itself - see common.nix's
   # fileSystems comment for why. disko-config.nix only covers the SSD.
 
   # mkfs.ext4 leaves a freshly formatted filesystem's root directory owned

@@ -174,8 +174,8 @@ let
     .dark-theme .ScrollDownButton {
       background-color: ${palette.surface1} !important;
     }
-    .dark-theme .ScrollDownButton__icon--unread-messages,
-    .dark-theme .ScrollDownButton__icon--unread-mentions {
+    .dark-theme .ScrollDownButton__unread-messages .ScrollDownButton__icon,
+    .dark-theme .ScrollDownButton__unread-mentions .ScrollDownButton__icon {
       background-color: ${palette.text} !important;
     }
     .ScrollDownButton__badge {
@@ -193,7 +193,7 @@ let
     "module-message__reactions__reaction__count--is-me"
     "ScrollDownButton"
     "ScrollDownButton__badge"
-    "ScrollDownButton__icon--unread-mentions"
+    "ScrollDownButton__unread-mentions .ScrollDownButton__icon"
     "module-last-seen-indicator__bar"
   ];
 

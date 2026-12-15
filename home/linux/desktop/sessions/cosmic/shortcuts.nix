@@ -13,7 +13,7 @@
 # region/window/output (closest match to macOS's Cmd+Shift+4).
 { selfPath, ... }:
 let
-  inherit (import (selfPath "home/linux/desktop/sessions/cosmic/ron.nix")) ronEnum ronEnumValue;
+  inherit (import (selfPath "home/linux/desktop/sessions/cosmic/ron.nix")) ronEnum ronRaw;
 in
 {
   wayland.desktopManager.cosmic.shortcuts = [
@@ -23,20 +23,19 @@ in
     }
     {
       key = "Ctrl+Shift+3";
-      # Spawn's RON payload is a 1-tuple of the whole command line as one
-      # string, not one list element per argv token - cosmic-manager's
-      # ronTupleEnumOf rejects anything but a single-element list here.
-      action = ronEnumValue "Spawn" [ "cosmic-screenshot --interactive=false" ];
+      # cosmic-manager's typed Spawn action uses a regex unsupported by Nix's
+      # POSIX regex engine. Raw RON preserves the same 1-tuple payload.
+      action = ronRaw ''Spawn("cosmic-screenshot --interactive=false")'';
     }
     {
       key = "Ctrl+Shift+4";
-      action = ronEnumValue "Spawn" [ "cosmic-screenshot" ];
+      action = ronRaw ''Spawn("cosmic-screenshot")'';
     }
     {
       # A deliberate launcher, not an idle action: LifeSaver exits as soon
       # as the user interacts with it again.
       key = "Super+Ctrl+G";
-      action = ronEnumValue "Spawn" [ "lifesaver" ];
+      action = ronRaw ''Spawn("lifesaver")'';
     }
   ];
 }

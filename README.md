@@ -166,8 +166,10 @@ installer is booted from.
 ## Development
 
     nix fmt          # nixfmt, deadnix and statix over every .nix file
-    nix flake check  # formatting, secret scan, and every host evaluates
+    nix flake check  # formatting and secret scan
     direnv allow     # once per checkout; installs the pre-commit hooks
 
-CI runs the same `nix flake check` plus an evaluation of all eight host
-configurations on every push and pull request.
+CI runs the same `nix flake check` plus an evaluation of every host that can
+evaluate off-host on every push and pull request. The two Asahi configurations
+need on-machine firmware and generated hardware configurations, so CI skips
+their host evaluations.

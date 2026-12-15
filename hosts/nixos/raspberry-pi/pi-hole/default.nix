@@ -12,11 +12,11 @@
 
   imports = [ (selfPath "hosts/nixos/raspberry-pi/common.nix") ];
 
-  # No disko here - see raspberrypi-common.nix's fileSystems comment for why.
+  # No disko here - see common.nix's fileSystems comment for why.
 
   # nixpkgs has no native services.pihole module; the official image is the
   # supported path. modules/nixos/services/containers.nix (imported via
-  # raspberrypi-common.nix) already gives this host a podman-backed
+  # common.nix) already gives this host a podman-backed
   # dockerCompat socket, so this just points oci-containers at it rather
   # than pulling in a second container runtime. The container is named
   # "pihole" (the software), independent of the host's own name.

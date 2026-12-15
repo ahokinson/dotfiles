@@ -9,8 +9,8 @@
     __type = "enum";
     inherit variant;
   };
-  ronEnumValue = variant: value: {
-    __type = "enum";
-    inherit variant value;
+  ronRaw = value: {
+    __type = "raw";
+    inherit value;
   };
 }

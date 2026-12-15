@@ -143,7 +143,6 @@ in
     ];
 
     boot.consoleLogLevel = 0;
-    boot.initrd.verbose = false;
 
     # Upstream lets the splash come down seconds before greetd draws a
     # greeter, showing the bare console. Reversing the order and retaining the

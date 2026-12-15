@@ -43,8 +43,8 @@
   # itself - disko is for describing a genuinely blank disk, and wiping the
   # card the installer is actively booted from doesn't work without kexec
   # (unsupported on the Pi). pi-nas's disko-config.nix only covers its extra
-  # SSD, a genuinely blank disk disko can safely format. Deploy with a plain
-  # `nixos-rebuild switch --target-host`, not nixos-anywhere.
+  # SSD, a genuinely blank disk disko can safely format. Deploy by building
+  # locally on the Pi, not with nixos-anywhere or `--target-host`.
   fileSystems."/boot/firmware" = {
     device = "/dev/disk/by-label/FIRMWARE";
     fsType = "vfat";
@@ -65,10 +65,9 @@
   # is already the real access gate (key-only, per modules/nixos/networking/ssh.nix).
   # A sudo password prompt only protects against someone physically at a
   # keyboard, which doesn't apply here, and it silently breaks
-  # `nixos-rebuild switch --target-host anders@<ip> --use-remote-sudo` (the
-  # only way to update these hosts, since root login is disabled) unless
-  # anders has a password to type at that exact moment - a needless trap
-  # for a box no one is sitting in front of.
+  # `sudo nixos-rebuild switch --flake .#<hostname>` over SSH if anders has
+  # no password to type at that exact moment - a needless trap for a box no
+  # one is sitting in front of.
   security.sudo.wheelNeedsPassword = false;
 
   # presentDevicePolicy "allow" in modules/nixos/security/usbguard.nix assumes

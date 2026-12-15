@@ -185,9 +185,8 @@
 
       # Raspberry Pi hosts use nixos-raspberrypi's own nixosSystem instead of
       # nixpkgs.lib.nixosSystem: it wires in Pi-specific kernel/firmware
-      # packaging and disko-integrated boot provisioning nixos-anywhere needs
-      # for a fully non-interactive install. Board support and the disko
-      # module live in hosts/nixos/raspberry-pi/common.nix, so this stays as short
+      # packaging. Board support and the Pi hosts' shared settings live in
+      # hosts/nixos/raspberry-pi/common.nix, so this stays as short
       # as mkNixos. No overlays.default: nothing these two hosts reuse needs
       # it, and it would cross nixos-raspberrypi's own (older, deliberately
       # unfollowed) nixpkgs revision for no reason.
@@ -251,7 +250,7 @@
       # nixfmt, deadnix and statix over every .nix file; see treefmt.nix.
       formatter = eachSystem (pkgs: treefmtEval.${pkgs.system}.config.build.wrapper);
 
-      # What CI runs alongside evaluating every host.
+      # What CI runs alongside evaluating hosts that can evaluate off-host.
       checks = eachSystem (pkgs: {
         formatting = treefmtEval.${pkgs.system}.config.build.check self;
         pre-commit = gitHooks.${pkgs.system};

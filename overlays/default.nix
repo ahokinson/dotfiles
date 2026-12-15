@@ -1,5 +1,5 @@
 # claude-code, codex and opencode come straight from nixpkgs, so they are not
-# listed here. Each of the six own tools packages itself; cerberus also vends
+# listed here. Each of the seven own tools packages itself; cerberus also vends
 # tirith and cupcake, the two binaries it wraps onto its PATH, so there is
 # one pinned copy of each rather than two that can drift. busy-nas and mitos
 # are the odd ones out: neither has an overlays.default of its own.
